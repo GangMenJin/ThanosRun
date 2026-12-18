@@ -4,7 +4,7 @@
 
 ## 试玩与下载
 
-- **在线试玩：** GitHub Pages 启用后，打开 [灭霸快跑](https://gangmenjin.github.io/ThanosRun/)，或直接进入 [在线游戏](https://gangmenjin.github.io/ThanosRun/game)。
+- **在线试玩：** 打开 [灭霸快跑](https://xn--66t708a79vbli.xn--0b0ar4eoz0a.xn--0iv.gay/)，或直接进入 [在线游戏](https://xn--66t708a79vbli.xn--0b0ar4eoz0a.xn--0iv.gay/game)。
 - **本地网页：** 直接用浏览器打开 `docs/index.html` 或 `docs/game.html`，无需服务器、安装依赖或联网。
 - **Windows 桌面版：** [下载单文件 ThanosRun.exe](https://cdn.gh-proxy.org/https://github.com/GangMenJin/ThanosRun/releases/latest/download/ThanosRun.exe)。文件托管在 GitHub Release，实际下载走 `cdn.gh-proxy.org` 代理 CDN；无需安装 Python 或解压依赖，双击运行即可。
 
@@ -79,7 +79,7 @@ python tools/test-exe.py
 
 `dist/ThanosRun.exe` 体积较大，不提交到 Git 仓库。发布时作为 GitHub Release 资产上传到 `GangMenJin/ThanosRun`，标签使用 `v1.0.0` 或更高版本，资源名保持 `ThanosRun.exe`。站点与 README 使用 `https://cdn.gh-proxy.org/https://github.com/GangMenJin/ThanosRun/releases/latest/download/ThanosRun.exe`，由代理 CDN 拉取最新 Release 资产。
 
-在仓库的 **Settings > Pages** 中，将来源设为 **Deploy from a branch**，选择 `main` 分支与 `/docs` 目录。站点首页为 `https://gangmenjin.github.io/ThanosRun/`，游戏页为 `https://gangmenjin.github.io/ThanosRun/game`。
+在仓库的 **Settings > Pages** 中，将来源设为 **Deploy from a branch**，选择 `main` 分支与 `/docs` 目录。`docs/CNAME` 已绑定自定义域名，站点首页为 `https://xn--66t708a79vbli.xn--0b0ar4eoz0a.xn--0iv.gay/`，游戏页为 `https://xn--66t708a79vbli.xn--0b0ar4eoz0a.xn--0iv.gay/game`。
 
 ## 回归测试
 
