@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#111028">
+  <meta name="description" content="《灭霸快跑》是一款零运行时依赖的 HTML5 伪 3D 跑酷游戏，支持键盘、鼠标、触屏与 Windows 单窗口桌面版。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>灭霸快跑 · 在线试玩</title>
+  <link rel="icon" href="play/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="play/styles.css?v=20261218-1">
+</head>
+<body>
+<div id="app">
+  <canvas id="stage" width="900" height="1400" aria-label="灭霸快跑游戏画面"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hud">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="score-wrap">
+          <div class="score" id="score">0</div>
+          <div class="score-sub"><span id="dist">0</span> 米 · 最高 <span id="best">0</span></div>
+        </div>
+        <div class="chip-row">
+          <span class="chip chip-coin"><i class="ico gem"></i><b id="coins">0</b></span>
+          <span class="chip chip-combo" id="comboChip" hidden><i class="ico bolt"></i><b id="combo">x1</b></span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button class="icon-btn is-off" id="btnGod" type="button" data-ui-clickable aria-label="无敌模式" title="无敌模式（G）">盾</button>
+        <button class="icon-btn" id="btnSound" type="button" data-ui-clickable aria-label="音效开关" title="音效开关">♪</button>
+        <button class="icon-btn" id="btnPause" type="button" data-ui-clickable aria-label="暂停" title="暂停（P / Esc）">Ⅱ</button>
+      </div>
+    </div>
+
+    <div class="danger-wrap">
+      <div class="danger-label"><span id="chaserName">灭建国</span><em id="chaserRole">保安队长</em></div>
+      <div class="danger-bar"><div class="danger-fill" id="dangerFill"></div><div class="danger-mark"></div></div>
+      <div class="danger-tip" id="dangerTip">安全</div>
+    </div>
+
+    <div class="ability-row">
+      <button class="ability skill" id="abilitySkill" type="button" data-ui-clickable aria-label="自动技能">
+        <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="ring-bg" cx="22" cy="22" r="19"/><circle class="ring-fg" id="skillRing" cx="22" cy="22" r="19"/></svg>
+        <span class="ability-auto">5/s</span>
+        <span class="ability-ico" id="skillIco">👊</span>
+        <span class="ability-name" id="skillName">每秒 5 次 · 无限响指</span>
+      </button>
+      <button class="ability swap" id="abilitySwap" type="button" data-ui-clickable aria-label="切换角色">
+        <span class="swap-avatars"><span class="av av-cur" id="avCur">灭</span><span class="av-arrow">⇄</span><span class="av av-next" id="avNext">肛</span></span>
+        <span class="ability-name">切换角色</span>
+      </button>
+    </div>
+
+    <div class="gesture-help" id="gestureHelp">
+      <div class="gh-row"><span class="gh up">↑</span><b>上滑</b><i>跳</i></div>
+      <div class="gh-row"><span class="gh down">↓</span><b>下滑</b><i>滑铲</i></div>
+      <div class="gh-row"><span class="gh lr">← →</span><b>左右滑</b><i>换道</i></div>
+      <div class="gh-row"><span class="gh tap">5/s</span><b>技能</b><i>自动释放</i></div>
+      <div class="gh-row"><span class="gh hold">◉</span><b>长按</b><i>切人</i></div>
+    </div>
+
+    <div class="hint" id="hint"><b id="hintText"></b><i id="hintSub"></i></div>
+    <div class="toasts" id="toasts"></div>
+    <div class="taunt" id="taunt"></div>
+    <div class="flash-num" id="flashNum"></div>
+  </div>
+
+  <!-- ============ 开始界面 ============ -->
+  <div class="screen screen-menu is-open" id="screenMenu" data-ui-clickable>
+    <div class="menu-inner">
+      <div class="title-block">
+        <h1 class="game-title"><span class="t1">灭霸</span><span class="t2">快跑</span></h1>
+        <p class="tagline">一个响指少一半红绿灯，但他得跑</p>
+      </div>
+
+      <div class="char-select" id="charSelect"></div>
+
+      <button class="btn btn-primary" id="btnStart" type="button">开始跑步</button>
+
+      <div class="legend">
+        <div class="legend-col">
+          <h4>触屏操作</h4>
+          <ul>
+            <li><b>左右滑</b> 换道</li>
+            <li><b>上滑</b> 跳跃</li>
+            <li><b>下滑</b> 滑铲</li>
+            <li><b>每秒 5 次</b> 自动放技能</li>
+            <li><b>长按</b> 切换角色（追兵跟着换）</li>
+          </ul>
+        </div>
+        <div class="legend-col">
+          <h4>键盘</h4>
+          <ul>
+            <li><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> / <kbd>WASD</kbd></li>
+            <li><kbd>空格</kbd> 跳 · <kbd>Q</kbd> 切人 · 技能自动释放</li>
+            <li><kbd>右键</kbd> 切人 · <kbd>Esc</kbd> 暂停</li>
+          </ul>
+          <h4 class="legend-subtitle">规则</h4>
+          <ul>
+            <li>撞障碍 → 追兵<b>逼近</b></li>
+            <li>逼近条满 → <b>被抓住</b></li>
+            <li>切人 / 技能可拉开距离</li>
+            <li><kbd>G</kbd> 或右上「盾」= 无敌模式</li>
+          </ul>
+        </div>
+      </div>
+      <p class="foot-hint">整块屏幕都是操作区，手指放哪都能滑</p>
+    </div>
+  </div>
+
+  <!-- ============ 网页暂停 ============ -->
+  <div class="screen screen-pause" id="screenPause" data-ui-clickable>
+    <div class="panel">
+      <h2>已暂停</h2>
+      <p class="panel-sub" id="pauseStat">—</p>
+      <button class="btn btn-primary" id="btnResume" type="button">继续跑</button>
+      <button class="btn" id="btnRestart2" type="button">重新开始</button>
+      <button class="btn btn-ghost" id="btnMenu2" type="button">回主菜单</button>
+    </div>
+  </div>
+
+  <!-- ============ 结束界面 ============ -->
+  <div class="screen screen-dead" id="screenDead" data-ui-clickable>
+    <div class="panel panel-dead">
+      <div class="caught-by" id="caughtBy">灭建国 抓住了你</div>
+      <h2 class="dead-title" id="deadTitle">被抓住了</h2>
+      <img class="dead-shot" id="deadShot" alt="结束截图">
+      <div class="stat-grid">
+        <div><span>得分</span><b id="dScore">0</b></div>
+        <div><span>距离</span><b id="dDist">0 m</b></div>
+        <div><span>宝石</span><b id="dCoins">0</b></div>
+        <div><span>最高连击</span><b id="dCombo">0</b></div>
+      </div>
+      <div class="record-flag" id="recordFlag">新纪录！</div>
+      <p class="dead-quote" id="deadQuote"></p>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnAgain" type="button">再来一次</button>
+        <button class="btn" id="btnSwitchTry" type="button">换人再跑（<b id="btnSwitchName">肛门紧</b>）</button>
+        <button class="btn btn-ghost" id="btnMenu" type="button">主菜单</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<noscript><div class="boot-message">需要启用 JavaScript 才能游玩《灭霸快跑》。</div></noscript>
+
+<script src="play/js/utils.js"></script>
+<script src="play/js/config.js"></script>
+<script src="play/js/project.js"></script>
+<script src="play/js/audio.js"></script>
+<script src="play/js/characters.js"></script>
+<script src="play/js/obstacles.js"></script>
+<script src="play/js/world.js"></script>
+<script src="play/js/entities.js"></script>
+<script src="play/js/input.js"></script>
+<script src="play/js/ui.js"></script>
+<script src="play/js/game.js"></script>
+<script src="play/js/main.js"></script>
+</body>
+</html>

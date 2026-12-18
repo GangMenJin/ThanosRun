@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+/.venv/
+/node_modules/
+/build/
+/dist/
+/test-results/
+/playwright-report/
+/preview-*.png
+/verify-*.png
+/docs/downloads/
+
+# Local agent notes, old scratch scripts and test artifacts
+/AGENTS.md
+/shots/
+/js/
+/css/
+/patch*.js
+/patch-ui*.js
+/test-*.html
+/driver.js
+/serve*.js
+/build-test.js
+/check-*.js
+/*.txt
+/*.err

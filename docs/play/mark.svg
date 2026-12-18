@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="灭霸快跑">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a246b"/>
+      <stop offset=".62" stop-color="#643b8f"/>
+      <stop offset="1" stop-color="#f08a62"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff4b8"/>
+      <stop offset=".55" stop-color="#ffd45e"/>
+      <stop offset="1" stop-color="#ff7f3f"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c9b3ff"/>
+      <stop offset="1" stop-color="#7c54da"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#111028"/>
+  <rect x="2" y="2" width="60" height="60" rx="13" fill="url(#sky)"/>
+  <circle cx="49" cy="14" r="7" fill="#ffe8b0" fill-opacity=".78"/>
+  <path d="M8 64 25 28h14l17 36Z" fill="#292b47"/>
+  <path d="M27 34h10l6 14H21Z" fill="#3c3f61"/>
+  <path d="m29.2 37 2.8 7M34.8 37 32 44" stroke="#ffd45e" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M32 12 37 26 51 33 38 33 32 52 26 33 13 33 27 26Z" fill="url(#gold)" stroke="#fff6d5" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M32 22 34.5 30 32 37 29.5 30Z" fill="url(#violet)"/>
+  <circle cx="32" cy="30" r="2.2" fill="#7ef0ff"/>
+  <path d="M8 57h15M41 57h15" stroke="#ff4fa3" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+</svg>
