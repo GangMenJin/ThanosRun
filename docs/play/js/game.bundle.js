@@ -3225,6 +3225,13 @@ armLen: 0.26, foreLen: 0.24,
 
     toggleCheat: function (force) {
       var next = force === undefined ? !this.cheat : !!force;
+      if (!next && this.cheat && this.runCheated &&
+        (this.mode === "playing" || this.mode === "paused")) {
+        this.pushToast("本局已开启无敌，结束后才能关闭", 1800);
+        this.hintFor("本局无敌模式已锁定", 1200);
+        global.ui.sync();
+        return true;
+      }
       if (next === this.cheat) return this.cheat;
       this.cheat = next;
       if (this.cheat) {
@@ -3235,8 +3242,8 @@ armLen: 0.26, foreLen: 0.24,
         this.flash = { a: 0.5, color: "#ff4fa3" };
         this.shake = { t: 0.25, mag: 10 };
         global.sfx.power();
-        this.pushToast("作弊模式 ON：无敌 + 技能 5 次/秒，本局不记录最高分", 2800);
-        this.hintFor("作弊模式 ON · 无敌 + 5 次/秒", 1400);
+        this.pushToast("作弊模式 ON：无敌 + 技能 5 次/秒，本局锁定且不记录最高分", 3000);
+        this.hintFor("作弊模式 ON · 本局无敌已锁定", 1500);
       } else {
         this.skillCd = CFG.skillPeriod;
         this.pushToast("作弊模式关闭", 1600);

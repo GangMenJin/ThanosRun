@@ -6,8 +6,8 @@
     if (location.protocol === "file:") return;
     [
       { href: "game", as: "document" },
-      { href: "play/styles.css?v=20261218-3", as: "style" },
-      { href: "play/js/game.bundle.js?v=20261218-3", as: "script" }
+      { href: "play/styles.css?v=20261218-4", as: "style" },
+      { href: "play/js/game.bundle.js?v=20261218-4", as: "script" }
     ].forEach(function (item) {
       if (document.querySelector('link[data-prefetch-href="' + item.href + '"]')) return;
       var link = document.createElement("link");

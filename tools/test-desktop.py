@@ -140,15 +140,21 @@ def test(app: QApplication, window: GameWindow):
     QTest.keyClick(view.focusProxy() or view, Qt.Key.Key_G)
     wait_for(lambda: js(view, "window.__THANOS_RUN.game.cheat === true && window.__THANOS_RUN.game.isInvincible()"), "G key did not enable integrated cheat mode")
     QTest.keyClick(view.focusProxy() or view, Qt.Key.Key_G)
-    wait_for(lambda: js(view, "window.__THANOS_RUN.game.cheat === false && !window.__THANOS_RUN.game.isInvincible()"), "G key did not disable integrated cheat mode")
+    QTest.qWait(180)
+    assert js(view, "window.__THANOS_RUN.game.cheat === true && window.__THANOS_RUN.game.isInvincible()"), "cheat mode was disabled mid-run"
 
     click(view, "#btnPause")
     wait_for(lambda: js(view, "window.__THANOS_RUN.game.mode === 'paused'"), "Pause button did not pause")
+    QTest.keyClick(view.focusProxy() or view, Qt.Key.Key_G)
+    QTest.qWait(150)
+    assert js(view, "window.__THANOS_RUN.game.cheat === true && window.__THANOS_RUN.game.isInvincible()"), "cheat mode was disabled while paused"
     click(view, "#btnMenu2")
     wait_for(
         lambda: js(view, "window.__THANOS_RUN.game.mode === 'menu' && document.querySelector('#screenMenu').classList.contains('is-open')"),
         "Return to menu failed",
     )
+    QTest.keyClick(view.focusProxy() or view, Qt.Key.Key_G)
+    wait_for(lambda: js(view, "window.__THANOS_RUN.game.cheat === false && !window.__THANOS_RUN.game.isInvincible()"), "cheat mode did not unlock after returning to menu")
 
     assert window.close() and window.closing
     print(f"Single-window desktop start, resize, input, pause, menu and invariants passed ({GPU_MODE}).")

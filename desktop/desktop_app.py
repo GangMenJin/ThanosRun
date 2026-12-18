@@ -24,7 +24,7 @@ else:
 GAME_ROOT = APP_ROOT / "docs" / "play"
 GAME_PAGE = "docs/game.html"
 APP_TITLE = "灭霸快跑"
-APP_VERSION = "20261218"
+APP_VERSION = "20261218-2"
 DEBUG = os.environ.get("THANOS_RUN_DEBUG") == "1" or "--debug" in sys.argv
 SELF_TEST = "--self-test" in sys.argv
 
@@ -53,7 +53,7 @@ def configure_webengine() -> str:
 GPU_MODE = configure_webengine()
 
 from PySide6.QtCore import QEvent, QPointF, QRect, Qt, QTimer, QUrl  # noqa: E402
-from PySide6.QtGui import QBrush, QColor, QIcon, QLinearGradient, QPainter, QPen, QPixmap, QPolygonF  # noqa: E402
+from PySide6.QtGui import QBrush, QColor, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QPolygonF  # noqa: E402
 from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineSettings  # noqa: E402
 from PySide6.QtWebEngineWidgets import QWebEngineView  # noqa: E402
 from PySide6.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget  # noqa: E402
@@ -81,21 +81,89 @@ def app_icon() -> QIcon:
     painter = QPainter(pixmap)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QColor("#111028"))
+    painter.setBrush(QColor("#0d0b20"))
     painter.drawRoundedRect(0, 0, 64, 64, 15, 15)
-    gradient = QLinearGradient(8, 8, 56, 56)
-    gradient.setColorAt(0.0, QColor("#fff4b8"))
-    gradient.setColorAt(0.55, QColor("#ffd45e"))
-    gradient.setColorAt(1.0, QColor("#ff7f3f"))
-    painter.setBrush(QBrush(gradient))
-    painter.setPen(QPen(QColor("#fff6d5"), 1.5))
+    background = QLinearGradient(3, 3, 61, 61)
+    background.setColorAt(0.0, QColor("#17133b"))
+    background.setColorAt(0.58, QColor("#3c2378"))
+    background.setColorAt(1.0, QColor("#8f3c86"))
+    painter.setBrush(QBrush(background))
+    painter.drawRoundedRect(2, 2, 60, 60, 13, 13)
+
+    painter.setBrush(QColor(126, 240, 255, 46))
+    painter.drawEllipse(QPointF(51, 12), 7, 7)
+    painter.setPen(QPen(QColor("#39e6ff"), 2.4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    painter.setOpacity(0.7)
+    painter.drawLine(QPointF(4, 44), QPointF(16, 44))
+    painter.drawLine(QPointF(48, 44), QPointF(60, 44))
+    painter.setPen(QPen(QColor("#ff4fa3"), 2.4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    painter.setOpacity(0.85)
+    painter.drawLine(QPointF(7, 51), QPointF(16, 51))
+    painter.drawLine(QPointF(48, 51), QPointF(57, 51))
+    painter.setOpacity(1.0)
+
+    armor = QLinearGradient(5, 41, 59, 62)
+    armor.setColorAt(0.0, QColor("#6d49b8"))
+    armor.setColorAt(1.0, QColor("#34215f"))
+    painter.setPen(QPen(QColor("#e3b54a"), 1.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+    painter.setBrush(QBrush(armor))
     painter.drawPolygon(QPolygonF([
-        QPointF(32, 7), QPointF(40, 27), QPointF(57, 37), QPointF(39, 36),
-        QPointF(32, 57), QPointF(25, 36), QPointF(7, 37), QPointF(24, 27),
+        QPointF(4, 62), QPointF(7, 50), QPointF(14, 44),
+        QPointF(27, 41), QPointF(30, 49), QPointF(23, 62),
+    ]))
+    painter.drawPolygon(QPolygonF([
+        QPointF(60, 62), QPointF(57, 50), QPointF(50, 44),
+        QPointF(37, 41), QPointF(34, 49), QPointF(41, 62),
     ]))
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QColor("#6fe9ff"))
-    painter.drawEllipse(QPointF(32, 28), 3, 3)
+    painter.setBrush(QColor("#2d2055"))
+    painter.drawRoundedRect(25, 49, 14, 11, 3, 3)
+
+    skin = QLinearGradient(32, 14, 32, 52)
+    skin.setColorAt(0.0, QColor("#d7c8ff"))
+    skin.setColorAt(0.58, QColor("#9f86e6"))
+    skin.setColorAt(1.0, QColor("#6d47c2"))
+    painter.setPen(QPen(QColor("#2b1b55"), 2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+    painter.setBrush(QBrush(skin))
+    painter.drawPolygon(QPolygonF([
+        QPointF(20, 17), QPointF(27, 14), QPointF(37, 14), QPointF(44, 17),
+        QPointF(48, 28), QPointF(47, 36), QPointF(43, 44),
+        QPointF(38, 52), QPointF(26, 52), QPointF(21, 44),
+        QPointF(17, 36), QPointF(16, 28),
+    ]))
+    painter.setPen(QPen(QColor("#2b1b55"), 2.7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    painter.drawLine(QPointF(21, 27), QPointF(29, 29))
+    painter.drawLine(QPointF(43, 27), QPointF(35, 29))
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor("#ffffff"))
+    painter.drawEllipse(QPointF(27, 31.5), 3.2, 4.2)
+    painter.drawEllipse(QPointF(37, 31.5), 3.2, 4.2)
+    painter.setBrush(QColor("#25143f"))
+    painter.drawEllipse(QPointF(27.8, 32), 1.6, 1.75)
+    painter.drawEllipse(QPointF(37.8, 32), 1.6, 1.75)
+
+    mouth = QPainterPath()
+    mouth.moveTo(26, 40)
+    mouth.quadTo(32, 43, 38, 40)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.setPen(QPen(QColor("#4b2d78"), 1.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    painter.drawPath(mouth)
+    painter.setPen(QPen(QColor(87, 54, 138, 184), 1.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    painter.drawLine(QPointF(28.5, 41), QPointF(28.5, 50))
+    painter.drawLine(QPointF(32, 41.5), QPointF(32, 51))
+    painter.drawLine(QPointF(35.5, 41), QPointF(35.5, 50))
+
+    gold = QLinearGradient(15, 54, 49, 63)
+    gold.setColorAt(0.0, QColor("#fff4b8"))
+    gold.setColorAt(0.52, QColor("#ffd45e"))
+    gold.setColorAt(1.0, QColor("#f08a2d"))
+    painter.setBrush(QBrush(gold))
+    painter.setPen(QPen(QColor("#fff1b1"), 1.3))
+    painter.drawRoundedRect(15, 54, 34, 9, 4.2, 4.2)
+    painter.setPen(Qt.PenStyle.NoPen)
+    for i, color in enumerate(("#ff4d4d", "#39e6ff", "#7cff4d", "#ffd400", "#ff7ad9", "#b48cff", "#ff8a3d")):
+        painter.setBrush(QColor(color))
+        painter.drawEllipse(QPointF(19 + i * 4.2, 58.5), 1.55, 1.55)
     painter.end()
     return QIcon(pixmap)
 

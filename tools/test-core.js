@@ -225,6 +225,10 @@ api.tick(DT);
 ok("legacy invincibility toggle is integrated into cheat mode",
   G.cheat === true && G.isInvincible() && G.chaser.danger === 0 && (G.__hits || 0) === godHits && G.score >= 20);
 api.toggleCheat(false);
+ok("invincibility cannot be turned off during the active run", G.cheat === true && G.isInvincible());
+api.returnToMenu();
+api.toggleCheat(false);
+ok("invincibility can be turned off after returning to menu", G.cheat === false && !G.isInvincible());
 
 /* Character switching and game over / reset */
 api.start("thanos");
@@ -256,6 +260,10 @@ G.clickScore();
 ok("score click streak expires after a pause", G.cheat === false && G.scoreClicks === 1, "clicks=" + G.scoreClicks);
 for (let i = 0; i < 4; i++) G.clickScore();
 ok("five consecutive score clicks enable cheat mode", G.cheat === true && G.runCheated === true && G.isInvincible());
+for (let i = 0; i < 5; i++) G.clickScore();
+ok("five more score clicks cannot disable cheat mode during the run", G.cheat === true && G.isInvincible());
+api.toggleCheat(false);
+ok("direct toggle cannot disable cheat mode during the run", G.cheat === true && G.isInvincible());
 
 G.skillCasts = 0; G.energy = 0;
 G.spawnAhead = function () {};
@@ -274,12 +282,16 @@ ok("cheat run never overwrites the best score", G.mode === "dead" && G.best === 
   "best=" + G.best);
 
 api.start("thanos");
-G.scoreClicks = 0; G.scoreClickAt = 0;
-for (let i = 0; i < 5; i++) G.clickScore();
-ok("five more score clicks disable cheat mode and invincibility", G.cheat === false && G.isInvincible() === false);
+ok("starting while cheat is on keeps the new run locked", G.cheat === true && G.isInvincible());
+api.toggleCheat(false);
+ok("cheat stays locked in the next run until it ends", G.cheat === true);
+G.gameOver();
+api.toggleCheat(false);
+ok("cheat can be disabled after the run ends", G.mode === "dead" && G.cheat === false && !G.isInvincible());
+api.start("thanos");
 G.score = 888888;
 G.gameOver();
-ok("disabling cheat mid-run still prevents a high score", G.best === bestBeforeCheatDeath && !G.newRecord);
+ok("the next normal run can record a high score again", G.best === 888888 && G.newRecord);
 api.returnToMenu();
 
 /* Stress and render coverage */
@@ -298,7 +310,10 @@ ok("45-second stress run stays alive without exceptions", !stressError && G.mode
 ok("entities and particles remain bounded", G.entities.length < 180 && G.particles.list.length <= G.particles.max, "entities=" + G.entities.length + " particles=" + G.particles.list.length);
 ok("distance, score and automatic skills advance", G.dist > 900 && G.score > 500 && G.skillCasts > 150, "dist=" + Math.round(G.dist) + " score=" + Math.round(G.score));
 api.toggleCheat(false);
+ok("stress cheat run remains locked while playing", G.cheat === true && G.isInvincible());
 api.returnToMenu();
+api.toggleCheat(false);
+ok("stress cheat can be disabled from the menu", G.cheat === false && !G.isInvincible());
 
 /* Static file contract */
 const html = fs.readFileSync(path.join(ROOT, "docs", "game.html"), "utf8");
@@ -313,8 +328,8 @@ requiredIds.forEach((id) => ok("docs/game.html contains #" + id, html.includes('
 ok("shield button is removed and invincibility lives in cheat mode",
   !html.includes('id="btnGod"') && fs.readFileSync(path.join(GAME_DIR, "game.js"), "utf8").includes("return !!this.cheat;"));
 ok("game page loads one bundled script with a deferred preload",
-  html.includes('src="play/js/game.bundle.js?v=20261218-3" defer') &&
-  html.includes('href="play/js/game.bundle.js?v=20261218-3" as="script"') &&
+  html.includes('src="play/js/game.bundle.js?v=20261218-4" defer') &&
+  html.includes('href="play/js/game.bundle.js?v=20261218-4" as="script"') &&
   fs.existsSync(path.join(GAME_DIR, "game.bundle.js")));
 ok("game page exposes the test API and has no multi-window bridge",
   fs.readFileSync(path.join(GAME_DIR, "game.js"), "utf8").includes("__THANOS_RUN") &&
@@ -326,6 +341,10 @@ ok("game CSS contains compact rules for short and ultra-wide viewports",
 ok("game UI contains charge, star and cheat styling",
   css.includes(".charge-wrap") && css.includes(".chip-cheat") &&
   css.includes("clip-path:polygon") && css.includes("body.cheat-mode") && !css.includes("god-mode"));
+const mark = fs.readFileSync(path.join(ROOT, "docs", "play", "mark.svg"), "utf8");
+ok("site and app icon use the Thanos portrait motif",
+  mark.includes('aria-label="灭霸快跑"') && mark.includes('id="skin"') &&
+  mark.includes('id="gold"') && !mark.includes("M32 12"));
 ok("projection adapts focal length by aspect ratio",
   fs.readFileSync(path.join(GAME_DIR, "config.js"), "utf8").includes("ultra") &&
   fs.readFileSync(path.join(GAME_DIR, "project.js"), "utf8").includes("2.05"));
@@ -337,7 +356,7 @@ const siteScript = fs.readFileSync(path.join(ROOT, "docs", "site.js"), "utf8");
 ok("landing page prefetches the game document and single script bundle",
   siteScript.includes("function prefetchGame") &&
   siteScript.includes('href: "game"') &&
-  siteScript.includes("play/js/game.bundle.js?v=20261218-3"));
+  siteScript.includes("play/js/game.bundle.js?v=20261218-4"));
 ok("no third-party frontend runtime is loaded", !/<script[^>]+https?:\/\//i.test(html) && !/<script[^>]+https?:\/\//i.test(site));
 
 const drawCalls = Object.keys(drawOps).reduce((sum, key) => sum + drawOps[key], 0);

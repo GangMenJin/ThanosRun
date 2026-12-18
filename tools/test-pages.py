@@ -170,8 +170,12 @@ def check_site_and_game(page, base_url: str, *, mobile: bool, name: str):
     )
     for _ in range(5):
         page.locator("#score").click()
-    page.wait_for_function("window.__THANOS_RUN.game.cheat === false")
-    expect(page.locator("#cheatChip")).to_be_hidden()
+    page.wait_for_timeout(180)
+    assert page.evaluate("window.__THANOS_RUN.game.cheat === true && window.__THANOS_RUN.game.isInvincible()")
+    page.keyboard.press("g")
+    page.wait_for_timeout(120)
+    assert page.evaluate("window.__THANOS_RUN.game.cheat === true && window.__THANOS_RUN.game.isInvincible()")
+    expect(page.locator("#cheatChip")).to_be_visible()
 
     assert page.evaluate("""() => {
         const canvas = document.querySelector('#stage').getBoundingClientRect();
@@ -182,12 +186,8 @@ def check_site_and_game(page, base_url: str, *, mobile: bool, name: str):
 
     if art_dir:
         page.wait_for_timeout(700)
-        page.evaluate("window.__THANOS_RUN.toggleCheat(true)")
-        page.wait_for_function("window.__THANOS_RUN.game.cheat === true")
         page.wait_for_timeout(900)
         page.screenshot(path=str(art_dir / f"game-{name}.png"), full_page=True)
-        page.evaluate("window.__THANOS_RUN.toggleCheat(false)")
-        page.wait_for_function("window.__THANOS_RUN.game.cheat === false")
 
     before_char = page.evaluate("window.__THANOS_RUN.game.player.charId")
     page.locator("#abilitySwap").click()
@@ -196,6 +196,9 @@ def check_site_and_game(page, base_url: str, *, mobile: bool, name: str):
     page.locator("#btnPause").click()
     expect(page.locator("#screenPause")).to_be_visible()
     page.wait_for_function("window.__THANOS_RUN.game.mode === 'paused'")
+    page.keyboard.press("g")
+    page.wait_for_timeout(120)
+    assert page.evaluate("window.__THANOS_RUN.game.cheat === true && window.__THANOS_RUN.game.isInvincible()")
     frozen_state = page.evaluate("""() => ({
         dist: window.__THANOS_RUN.game.dist,
         score: window.__THANOS_RUN.game.score,
@@ -216,6 +219,9 @@ def check_site_and_game(page, base_url: str, *, mobile: bool, name: str):
     expect(page.locator("#screenMenu")).to_be_visible()
     page.wait_for_function("window.__THANOS_RUN.game.mode === 'menu'")
     assert page.evaluate("window.__THANOS_RUN.game.score === 0")
+    page.keyboard.press("g")
+    page.wait_for_function("window.__THANOS_RUN.game.cheat === false")
+    expect(page.locator("#cheatChip")).to_be_hidden()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
 
     assert not problems, problems
