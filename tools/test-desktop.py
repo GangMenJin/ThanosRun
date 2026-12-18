@@ -68,6 +68,7 @@ def wait_for_aspect(view):
         ),
         "Canvas did not adapt to the resized window",
     )
+    QTest.qWait(120)
 
 
 def save(name: str, widget):

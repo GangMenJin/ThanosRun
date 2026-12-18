@@ -160,7 +160,7 @@
         /* ---- 前臂 + 手持物 ---- */
         drawArm(ctx, g, style, g.torsoW * 0.78, rig.armF, rig.elbowF, false, true, style, rig, state);
 
-        /* ---- 额外装饰（宝石、汗滴、扫帚等） ---- */
+        /* ---- 额外装饰（汗滴、围兜、扫帚等） ---- */
         if (style.extras) style.extras(ctx, g, state, rig);
 
         ctx.restore();

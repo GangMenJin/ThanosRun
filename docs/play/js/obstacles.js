@@ -225,21 +225,25 @@
     var w = size * 1.25, h = size * 1.6;
     var t = idx / SPIN_FRAMES;
     var sq = Math.abs(Math.cos(t * Math.PI));   /* 旋转的横向压缩 */
-    var colors = ["#ff4d4d", "#39e6ff", "#7cff4d", "#ffd400", "#ff7ad9", "#b48cff"];
-    var c = colors[idx % colors.length];
+    var c = "#ffd400";
     return { w: w, h: h, anchorX: w / 2, anchorY: h * 0.5, draw: function (ctx) {
       ctx.save();
       ctx.translate(w / 2, h / 2);
       ctx.scale(0.35 + sq * 0.65, 1);
       ctx.globalCompositeOperation = "lighter";
-      U.fillEllipse(ctx, 0, 0, w * 0.55, h * 0.55, U.radialGradient(ctx, 0, 0, w * 0.55, [[0, U.rgba(c, 0.5)], [1, U.rgba(c, 0)]]));
+      U.fillEllipse(ctx, 0, 0, w * 0.6, h * 0.58, U.radialGradient(ctx, 0, 0, w * 0.6, [[0, U.rgba(c, 0.58)], [1, U.rgba(c, 0)]]));
       ctx.globalCompositeOperation = "source-over";
-      var s = size * 0.4;
-      U.fillPoly(ctx, [[0, -s * 1.3], [s, -s * 0.2], [s * 0.62, s * 1.1], [-s * 0.62, s * 1.1], [-s, -s * 0.2]],
-        U.vGradient(ctx, 0, -s, s, [[0, U.shade(c, 0.5)], [0.55, c], [1, U.shade(c, -0.35)]]));
-      ctx.strokeStyle = U.rgba("#ffffff", 0.75); ctx.lineWidth = 2; ctx.stroke();
-      U.fillPoly(ctx, [[0, -s * 1.3], [s * 0.5, -s * 0.35], [0, -s * 0.05], [-s * 0.5, -s * 0.35]], U.rgba("#ffffff", 0.4));
-      U.fillEllipse(ctx, -s * 0.28, -s * 0.5, s * 0.14, s * 0.22, U.rgba("#ffffff", 0.85), -0.5);
+      var s = size * 0.48;
+      var pts = [];
+      for (var i = 0; i < 10; i++) {
+        var a = -Math.PI / 2 + i * Math.PI / 5;
+        var r = i % 2 ? s * 0.46 : s;
+        pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+      }
+      U.fillPoly(ctx, pts, U.vGradient(ctx, 0, -s, s, [[0, "#fff9c8"], [0.48, c], [1, "#ff8a3d"]]));
+      ctx.strokeStyle = U.rgba("#ffffff", 0.86); ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.stroke();
+      U.fillPoly(ctx, [[0, -s * 0.62], [s * 0.16, -s * 0.16], [0, s * 0.16], [-s * 0.16, -s * 0.16]], U.rgba("#ffffff", 0.48));
+      U.fillEllipse(ctx, -s * 0.2, -s * 0.32, s * 0.11, s * 0.18, U.rgba("#ffffff", 0.9), -0.45);
       ctx.restore();
     }};
   }

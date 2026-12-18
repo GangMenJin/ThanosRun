@@ -7,8 +7,8 @@
   <meta name="description" content="《灭霸快跑》是一款零依赖 HTML5 伪 3D 跑酷游戏：无限响指、螺旋屁冲、追兵逼近条，支持键盘、触屏与 Windows 单窗口 EXE。">
   <title>灭霸快跑 · 在线试玩与下载</title>
   <link rel="icon" href="play/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="site.css?v=20261218-1">
-  <script src="site.js?v=20261218-1" defer></script>
+  <link rel="stylesheet" href="site.css?v=20261218-2">
+  <script src="site.js?v=20261218-2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -38,7 +38,7 @@
         <div class="hero-copy">
           <p class="kicker">THANOS RUN · 3-LANE CHASE</p>
           <h1 id="title">灭霸<span>快跑</span></h1>
-          <p class="lead">一个响指少一半红绿灯，但他得先甩掉追兵。超现实霓虹跑道、每秒 5 次自动技能、两位可切换角色，打开浏览器就能跑。</p>
+          <p class="lead">一个响指少一半红绿灯，但他得先甩掉追兵。超现实霓虹跑道、星星充能、充能满后每秒 5 次自动技能、两位可切换角色，打开浏览器就能跑。</p>
           <div class="actions">
             <a class="action primary" id="play-link" href="game">
               <span aria-hidden="true">▶</span>在线开跑
@@ -94,7 +94,7 @@
         <span class="feature-num">03</span>
         <div>
           <h2>双角色技能</h2>
-          <p>灭霸响指把障碍变宝石；肛门紧螺旋屁冲加速并熏退追兵。每秒自动释放 5 次。</p>
+          <p>灭霸响指把障碍变星星；肛门紧螺旋屁冲加速并熏退追兵。充能满后技能自动开启，每秒释放 5 次。</p>
         </div>
       </article>
     </section>
@@ -117,7 +117,7 @@
             <h3>灭霸 <small>紫薯精 · 一个响指</small></h3>
             <p class="cast-lead">看似沉稳，实际一直在被保安队长追着赔绿化带。</p>
             <dl>
-              <div><dt>自动技能</dt><dd><b>无限响指</b> · 把前方障碍变成宝石</dd></div>
+              <div><dt>自动技能</dt><dd><b>无限响指</b> · 把前方障碍变成充能星星</dd></div>
               <div><dt>专用追兵</dt><dd><b>灭建国</b> · 保安队长</dd></div>
               <div><dt>口头禅</dt><dd>均衡才是真理。</dd></div>
             </dl>
@@ -146,11 +146,11 @@
         <div class="rules-copy">
           <p class="kicker">RUN · DODGE · SURVIVE</p>
           <h2 id="rules-title">一条跑道，三种动作</h2>
-          <p>游戏会自动加速，障碍越来越密。看清提示，在正确时机换道、起跳或滑铲；沿途宝石会加分并压低追兵距离，能量电池与护盾泡泡能救急。</p>
+          <p>游戏会自动加速，障碍越来越密。看清提示，在正确时机换道、起跳或滑铲；沿途星星每次增加 20% 充能，电池直接充满。普通模式充能满后自动开启技能并持续每秒释放 5 次，作弊模式则始终保持每秒 5 次。</p>
           <ol class="rule-steps">
             <li><b>看动作提示</b><span>跳跃 / 滑铲 / 换道，三种图标对应唯一解法。</span></li>
-            <li><b>保持连击</b><span>连续吃到宝石会提高得分倍率，最高连击计入结算。</span></li>
-            <li><b>用技能拉距</b><span>技能自动释放；切换角色还能再让追兵后退一截。</span></li>
+            <li><b>保持连击</b><span>连续吃到星星会提高得分倍率与充能，最高连击计入结算。</span></li>
+            <li><b>用技能拉距</b><span>普通模式先充能，满格后自动开启每秒 5 次技能；充能会持续消耗。作弊模式不消耗充能。</span></li>
             <li><b>别让逼近条满格</b><span>擦碰会累计危险度，跑顺了才会慢慢回落。</span></li>
           </ol>
         </div>
@@ -163,8 +163,8 @@
             <div class="obstacle-item ob-jump"><span>↑</span><b>路障 / 雪糕筒</b><i>上滑或按空格跳过去</i></div>
             <div class="obstacle-item ob-slide"><span>↓</span><b>限高杆 / 横幅 / 无人机</b><i>下滑或按 ↓ 滑铲穿过</i></div>
             <div class="obstacle-item ob-lane"><span>↔</span><b>石墩 / 推车 / 垃圾桶</b><i>左右滑切换到安全跑道</i></div>
-            <div class="obstacle-item ob-gem"><span>◆</span><b>无限宝石</b><i>加分、连击、降低危险度</i></div>
-            <div class="obstacle-item ob-power"><span>ϟ</span><b>能量电池</b><i>额外增加 120 分</i></div>
+            <div class="obstacle-item ob-gem"><span>★</span><b>充能星星</b><i>每次 +20% 充能、加分并续连击</i></div>
+            <div class="obstacle-item ob-power"><span>ϟ</span><b>能量电池</b><i>立即充满并自动开启技能</i></div>
             <div class="obstacle-item ob-shield"><span>◉</span><b>护盾泡泡</b><i>替你挡下一次撞击</i></div>
           </div>
         </div>
@@ -187,6 +187,7 @@
             <div><dt>上滑 / 轻点</dt><dd>起跳越过低矮障碍。</dd></div>
             <div><dt>下滑</dt><dd>滑铲穿过横杆与无人机。</dd></div>
             <div><dt>长按 / 右键</dt><dd>切换角色，同时替换追兵并拉低危险度。</dd></div>
+            <div><dt>连续点击分数 5 次</dt><dd>开启或关闭作弊模式：无敌、技能固定 5 次/秒，本局不记录最高分。</dd></div>
           </dl>
         </div>
         <div class="info-card">

@@ -11,6 +11,7 @@
   --top:calc(10px + env(safe-area-inset-top,0px));
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#07081a;
   font-family:"Microsoft YaHei","PingFang SC","HarmonyOS Sans SC","Noto Sans SC",system-ui,sans-serif;
   color:#fff;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -24,18 +25,37 @@ a{color:inherit}
 .hud.is-dim{opacity:.16}
 .hud-top{display:flex;justify-content:space-between;align-items:flex-start;padding:var(--top) var(--side) 0}
 .score{font-size:clamp(30px,8.4vw,56px);font-weight:900;line-height:1;letter-spacing:1px;
-  font-variant-numeric:tabular-nums;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 22px rgba(255,212,94,.5)}
+  font-variant-numeric:tabular-nums;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 22px rgba(255,212,94,.5);
+  pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .score-sub{margin-top:3px;font-size:clamp(11px,3.1vw,14px);font-weight:700;color:rgba(255,255,255,.72);
   text-shadow:0 1px 3px rgba(0,0,0,.75)}
 .chip-row{display:flex;gap:6px;margin-top:8px}
 .chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;
   background:var(--glass);border:1px solid var(--line);font-size:clamp(12px,3.2vw,15px);font-weight:800;
   backdrop-filter:blur(6px)}
-.chip-coin .ico.gem{width:13px;height:13px;border-radius:3px;transform:rotate(45deg);
-  background:linear-gradient(135deg,#fff2b0,#ffb302);box-shadow:0 0 10px rgba(255,200,60,.8)}
+.chip-coin .ico.gem{width:15px;height:15px;border-radius:0;transform:none;
+  background:linear-gradient(145deg,#fff7be,#ffd400 52%,#ff8a3d);
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 94%,50% 72%,21% 94%,32% 57%,2% 35%,39% 35%);
+  filter:drop-shadow(0 0 6px rgba(255,205,60,.9))}
 .chip-combo{border-color:rgba(255,79,163,.6);transform:scale(var(--pop,1));transition:transform .15s}
 .chip-combo .ico.bolt{width:0;height:0;border-left:6px solid transparent;border-right:5px solid transparent;
   border-bottom:12px solid var(--cyan);filter:drop-shadow(0 0 6px rgba(57,230,255,.9))}
+.chip-cheat{border-color:rgba(255,79,163,.72);background:rgba(59,13,57,.82);color:#ffd1e8;
+  box-shadow:0 0 14px rgba(255,79,163,.28)}
+.chip-cheat .ico.bolt{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;
+  border-bottom:11px solid #ff8dc7;filter:drop-shadow(0 0 5px rgba(255,79,163,.9))}
+.charge-wrap{display:flex;align-items:center;gap:6px;margin-top:7px;width:min(48vw,226px);
+  color:rgba(255,255,255,.76);font-size:10px;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.charge-wrap>span{flex:none;letter-spacing:1px}
+.charge-bar{flex:1;height:8px;overflow:hidden;border-radius:999px;background:rgba(0,0,0,.48);
+  border:1px solid rgba(255,255,255,.2)}
+.charge-bar i{display:block;width:0;height:100%;border-radius:999px;
+  background:linear-gradient(90deg,#39e6ff,#ffd45e);transition:width .14s linear,filter .2s}
+.charge-wrap>b{flex:none;min-width:31px;text-align:right;color:#ffe58a;font-variant-numeric:tabular-nums}
+.charge-wrap.is-active .charge-bar i{background:linear-gradient(90deg,#7cffb2,#39e6ff);filter:drop-shadow(0 0 5px rgba(57,230,255,.55))}
+.charge-wrap.is-full .charge-bar i{background:linear-gradient(90deg,#ffd45e,#ff4fa3,#39e6ff);
+  filter:drop-shadow(0 0 6px rgba(255,212,94,.9))}
+.charge-wrap.is-full>b{color:#fff3b6}
 .hud-right{display:flex;gap:8px;pointer-events:auto}
 .icon-btn{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--glass);
   color:#fff;font-size:17px;font-weight:900;backdrop-filter:blur(6px);cursor:pointer;display:grid;place-items:center}
@@ -46,7 +66,7 @@ a{color:inherit}
   box-shadow:0 0 14px rgba(124,231,255,.45)}
 
 /* ---- 逼近条 ---- */
-.danger-wrap{position:absolute;left:var(--side);top:calc(var(--top) + 132px);width:min(48vw,280px)}
+.danger-wrap{position:absolute;left:var(--side);top:calc(var(--top) + 154px);width:min(48vw,280px)}
 .danger-label{display:flex;align-items:baseline;gap:6px;font-size:clamp(11px,3vw,13px);font-weight:800;
   text-shadow:0 1px 4px rgba(0,0,0,.85);margin-bottom:7px}
 .danger-label em{font-style:normal;opacity:.55;font-weight:700;font-size:.86em}
@@ -118,6 +138,10 @@ a{color:inherit}
 body.god-mode .hud::after{content:"";position:absolute;inset:0;pointer-events:none;
   box-shadow:inset 0 0 60px rgba(124,231,255,.22),inset 0 0 6px rgba(255,212,94,.35);
   border:2px solid rgba(124,231,255,.22)}
+body.cheat-mode .score{color:#ffd1e8;text-shadow:0 3px 0 rgba(92,15,68,.75),0 0 24px rgba(255,79,163,.75)}
+body.cheat-mode .hud::after{content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 70px rgba(255,79,163,.22),inset 0 0 10px rgba(255,212,94,.28);
+  border:2px solid rgba(255,79,163,.28)}
 .taunt{position:absolute;left:50%;top:13%;transform:translateX(-50%) scale(.86);opacity:0;
   padding:8px 16px;border-radius:16px 16px 16px 4px;background:#fff;color:#1b1230;font-weight:900;
   font-size:clamp(12px,3.4vw,17px);box-shadow:0 6px 22px rgba(0,0,0,.5);transition:.18s;max-width:78vw}
@@ -220,7 +244,10 @@ kbd{display:inline-block;min-width:20px;padding:1px 5px;margin-right:2px;border-
   .chip-row{margin-top:4px}
   .chip{padding:3px 8px;font-size:11px}
   .icon-btn{width:36px;height:36px;border-radius:11px;font-size:15px}
-  .danger-wrap{top:calc(var(--top) + 72px);width:min(36vw,240px)}
+  .charge-wrap{margin-top:4px;width:min(42vw,178px);font-size:9px}
+  .charge-bar{height:6px}
+  .charge-wrap>b{min-width:27px}
+  .danger-wrap{top:calc(var(--top) + 92px);width:min(36vw,240px)}
   .danger-label{margin-bottom:4px;font-size:10.5px}
   .danger-bar{height:8px}
   .danger-tip{margin-top:2px;font-size:9.5px}
@@ -278,6 +305,7 @@ kbd{display:inline-block;min-width:20px;padding:1px 5px;margin-right:2px;border-
 }
 
 @media (max-height: 430px) {
+  .charge-wrap{width:132px}
   .tagline{display:none}
   .game-title{font-size:clamp(27px,10vh,42px)}
   .char-select{margin-bottom:5px}

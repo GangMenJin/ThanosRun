@@ -15,7 +15,7 @@
       this.player = new E.Player();
       this.chaser = new E.Chaser("jianguo");
       this.speed = CFG.speed0;
-      this.dist = 0; this.score = 0; this.coins = 0; this.energy = 0;
+      this.dist = 0; this.score = 0; this.coins = 0; this.energy = 0; this.skillActive = false;
       this.combo = 0; this.maxCombo = 0; this.comboT = 0;
       this.fartT = 0; this.skillCd = CFG.skillPeriod;
       this.skillCasts = 0; this.autoSkillCasts = 0;
@@ -27,6 +27,8 @@
       this.best = 0; this.newRecord = false;
       this.god = false;
       try { this.god = localStorage.getItem("nieba-god") === "1"; } catch (err) {}
+      this.cheat = false; this.runCheated = false;
+      this.scoreClicks = 0; this.scoreClickAt = 0;
       this.lastMilestone = 0; this.spawnCursor = 26; this.diffMsg = 0;
       this.capture = "";
       this.time = 0;
@@ -62,13 +64,15 @@
       this.player.charId = charId || "thanos";
       this.chaser = new E.Chaser(GAME.CHARS[this.player.charId].chaser);
       this.speed = CFG.speed0;
-      this.dist = 0; this.score = 0; this.coins = 0; this.energy = 0;
+      this.dist = 0; this.score = 0; this.coins = 0; this.energy = 0; this.skillActive = false;
       this.combo = 0; this.maxCombo = 0; this.comboT = 0;
       this.fartT = 0; this.skillCd = CFG.skillPeriod;
       this.skillCasts = 0; this.autoSkillCasts = 0;
       this.flash = { a: 0, color: "#ffffff" };
       this.shake = { t: 0, mag: 0 };
       this.toast.length = 0;
+      this.scoreClicks = 0; this.scoreClickAt = 0;
+      this.runCheated = !!this.cheat;
       this.lastMilestone = 0; this.spawnCursor = 26; this.diffMsg = 0;
       this.newRecord = false;
       World.sideProps.length = 0;
@@ -78,7 +82,7 @@
       global.sfx.start();
       var ch = GAME.CHARS[this.player.charId];
       var en = GAME.CHASERS[ch.chaser];
-      this.showHint(ch.name + " 开跑！", "整屏滑动躲避 · 每秒自动放技能 5 次 · 长按切人");
+      this.showHint(ch.name + " 开跑！", "整屏滑动躲避 · 拾星充能 · 充能满自动开启 5 次/秒技能");
       this.pushToast("追你的是 " + en.name + "（" + en.role + "）", 2600);
       this.cheer();
       global.ui.sync();
@@ -99,7 +103,7 @@
         ? global.ui.selectedChar : "thanos";
       this.chaser = new E.Chaser(GAME.CHARS[this.player.charId].chaser);
       this.speed = CFG.speed0;
-      this.dist = 0; this.score = 0; this.coins = 0; this.energy = 0;
+      this.dist = 0; this.score = 0; this.coins = 0; this.energy = 0; this.skillActive = false;
       this.combo = 0; this.maxCombo = 0; this.comboT = 0;
       this.fartT = 0; this.skillCd = CFG.skillPeriod;
       this.skillCasts = 0; this.autoSkillCasts = 0;
@@ -108,6 +112,7 @@
       this.hint = { text: "", sub: "", t: 0 };
       this.toast.length = 0; this.taunt = { text: "", t: 0 };
       this.newRecord = false; this.capture = "";
+      this.scoreClicks = 0; this.scoreClickAt = 0;
       this.time = 0; this.lastMilestone = 0; this.spawnCursor = 26; this.diffMsg = 0;
       World.sideProps.length = 0;
       World.nextPropZ = 0;
@@ -122,7 +127,7 @@
       this.shake = { t: 0.6, mag: 26 };
       var enemy = GAME.CHASERS[this.chaser.id];
       var ch = GAME.CHARS[this.player.charId];
-      if (!this.god && Math.floor(this.score) > this.best) {
+      if (!this.god && !this.cheat && !this.runCheated && Math.floor(this.score) > this.best) {
         this.best = Math.floor(this.score);
         try { localStorage.setItem("nieba-best", String(this.best)); } catch (err) {}
         this.newRecord = true;
@@ -174,7 +179,8 @@
           this.switchChar();
           break;
         case "skill":
-          this.hintFor("技能每秒自动释放 5 次", 1000);
+          this.hintFor(this.cheat ? "作弊模式：技能每秒释放 5 次"
+            : this.skillActive ? "充能中：技能每秒释放 5 次" : "拾取星星充能，充满后自动开启技能", 1300);
           break;
       }
     },
@@ -224,7 +230,7 @@
     useSkill: function (auto) {
       var pl = this.player;
       if (!auto) {
-        this.hintFor("技能每秒自动释放 5 次", 1000);
+        this.hintFor("拾取星星充能，充满后自动开启技能", 1300);
         global.sfx.ui();
         return;
       }
@@ -264,7 +270,7 @@
           colors: ["#f4d67a", "#ffffff", "#b48cff"], sp0: 200, sp1: 660, r0: 3, r1: 8, shape: "shard", g: 140
         });
         if (big) {
-          this.pushToast("响指！" + turned + " 个障碍变成宝石", 2100);
+          this.pushToast("响指！" + turned + " 个障碍变成星星", 2100);
           this.hintFor("啪—— 平衡了", 1500);
           global.ui.flashSkill("snap");
         }
@@ -289,8 +295,39 @@
       global.ui.sync();
     },
 
+    isInvincible: function () {
+      return !!(this.god || this.cheat);
+    },
+
+    triggerFullCharge: function () {
+      var pl = this.player;
+      this.energy = CFG.maxEnergy;
+      this.skillActive = true;
+      this.chaser.danger = U.clamp(this.chaser.danger - 0.28, 0, 1);
+      this.chaser.stagger = 1.5;
+      this.addScore(CFG.fullChargeScore);
+      this.flash = { a: 0.5, color: "#ffe58a" };
+      this.shake = { t: 0.35, mag: 14 };
+      global.sfx.power();
+      var p = proj.project(pl.x, 0.95, CFG.playerZ);
+      this.particles.burst(p.sx, p.sy, 24, {
+        colors: ["#ffd400", "#fff3b0", "#39e6ff", "#ff4fa3"],
+        sp0: 150, sp1: 480, r0: 2, r1: 7, shape: "star", g: 240
+      });
+      this.pushToast("充能充满！技能自动开启 +" + CFG.fullChargeScore, 2200);
+      this.hintFor("充能满！技能自动开启 · 5 次/秒", 1500);
+    },
+
+    addEnergy: function (amount, forceFull) {
+      var before = this.energy;
+      this.energy = U.clamp(this.energy + (forceFull ? CFG.maxEnergy : (amount || 0)), 0, CFG.maxEnergy);
+      if (this.energy >= CFG.maxEnergy && !this.skillActive) this.triggerFullCharge();
+      global.ui.sync();
+      return this.energy - before;
+    },
+
     addDanger: function (d) {
-      if (this.god && d > 0) return;   /* 无敌模式：逼近条只降不升 */
+      if (this.isInvincible() && d > 0) return;   /* 无敌 / 作弊：逼近条只降不升 */
       this.chaser.danger = U.clamp(this.chaser.danger + d, 0, 1);
     },
 
@@ -308,6 +345,42 @@
         this.hintFor("无敌模式 OFF", 1100);
       }
       global.ui.sync();
+    },
+
+    clickScore: function () {
+      var now = (global.performance && global.performance.now) ? global.performance.now() : Date.now();
+      if (!this.scoreClickAt || now - this.scoreClickAt > 2200) this.scoreClicks = 0;
+      this.scoreClickAt = now;
+      this.scoreClicks++;
+      if (this.scoreClicks >= 5) {
+        this.scoreClicks = 0;
+        this.toggleCheat();
+        return true;
+      }
+      return false;
+    },
+
+    toggleCheat: function (force) {
+      var next = force === undefined ? !this.cheat : !!force;
+      if (next === this.cheat) return this.cheat;
+      this.cheat = next;
+      if (this.cheat) {
+        this.runCheated = true;
+        this.chaser.danger = 0;
+        this.player.invulT = 0;
+        this.skillCd = Math.min(this.skillCd, CFG.skillPeriod);
+        this.flash = { a: 0.5, color: "#ff4fa3" };
+        this.shake = { t: 0.25, mag: 10 };
+        global.sfx.power();
+        this.pushToast("作弊模式 ON：无敌，本局不记录最高分", 2600);
+        this.hintFor("作弊模式 ON · 不记录最高分", 1400);
+      } else {
+        if (!this.skillActive) this.skillCd = CFG.skillPeriod;
+        this.pushToast("作弊模式关闭", 1600);
+        this.hintFor("作弊模式 OFF", 1000);
+      }
+      global.ui.sync();
+      return this.cheat;
     },
 
     showHint: function (text, sub) { this.hint = { text: text, sub: sub || "", t: 3.2 }; },
@@ -435,8 +508,8 @@
       en.dead = true;
       var p = proj.project(en.worldX(), 0.7, en.z);
 
-      /* 无敌模式：障碍直接碎掉，不涨逼近条、不扣盾 */
-      if (this.god) {
+      /* 无敌 / 作弊模式：障碍直接碎掉，不涨逼近条、不扣盾 */
+      if (this.isInvincible()) {
         this.addScore(20);
         global.sfx.shield();
         this.particles.burst(p.sx, p.sy, 14, {
@@ -491,19 +564,20 @@
         this.comboT = 1.8;
         this.addScore(CFG.coinValue * (1 + Math.min(this.combo, 30) * 0.05));
         this.addDanger(-0.012);
+        this.addEnergy(CFG.starCharge);
         global.sfx.coin(Math.min(12, this.combo));
         this.particles.burst(p.sx, p.sy, 9, {
           colors: ["#ffd400", "#ffffff", "#b48cff"], sp0: 90, sp1: 240, r0: 2, r1: 5, shape: "star", g: 260
         });
         if (this.combo % 10 === 0) this.hintFor("连击 x" + this.combo + "！", 900);
       } else if (en.type === "power") {
-        this.energy++;
         this.addScore(120);
+        this.pushToast("能量电池：充能直接充满", 1600);
+        this.addEnergy(CFG.maxEnergy, true);
         global.sfx.power();
         this.particles.burst(p.sx, p.sy, 16, {
           colors: ["#4be3c8", "#ffffff"], sp0: 140, sp1: 340, r0: 2, r1: 6, shape: "ring", g: 120
         });
-        this.pushToast("能量 +120 分", 1300);
       } else {
         pl.shield = 1;
         global.sfx.shield();
@@ -531,6 +605,16 @@
       if (this.mode !== "playing") return;
 
       var pl = this.player;
+      if (!this.cheat && this.skillActive) {
+        this.energy = Math.max(0, this.energy - CFG.chargeDrain * dt);
+        if (this.energy <= 0) {
+          this.energy = 0;
+          this.skillActive = false;
+          this.skillCd = CFG.skillPeriod;
+          this.pushToast("充能耗尽，技能已停止", 1500);
+          this.hintFor("拾取星星重新充能", 1100);
+        }
+      }
       var boost = this.fartT > 0 ? CFG.fartBoost : 1;
       var target = Math.min(CFG.speedMax, CFG.speed0 + this.dist * CFG.speedRamp);
       this.speed = U.approach(this.speed, target * boost, dt * 14);
@@ -543,7 +627,8 @@
 
       this.dist += this.speed * dt;
       this.addScore(this.speed * dt * CFG.skillGainDist);
-      this.updateSkillAuto(dt);
+      if (this.cheat || this.skillActive) this.updateSkillAuto(dt);
+      else this.skillCd = CFG.skillPeriod;
       if (this.comboT > 0) { this.comboT -= dt; if (this.comboT <= 0) this.combo = 0; }
       this.addDanger(-CFG.dangerDecay * dt);
       /* 开局保护：前 4 秒逼近条不会顶满 */
@@ -552,7 +637,7 @@
       pl.update(dt, this.speed);
       this.chaser.update(dt, pl, this.speed);
       /* 逼近条顶满 = 被抓住（留一点回落余量，避免永远差一丝） */
-      if (this.chaser.danger >= 0.995 && !this.god) { this.gameOver(); return; }
+      if (this.chaser.danger >= 0.995 && !this.isInvincible()) { this.gameOver(); return; }
 
       var ms = Math.floor(this.dist / 500) * 500;
       if (ms > this.lastMilestone && ms > 0) {
@@ -569,7 +654,7 @@
       World.updateProps(this.dist);
       World.updateMotes(dt, this.speed);
 
-      /* 实体判定 + 宝石吸附 */
+      /* 实体判定 + 星星吸附 */
       var px = proj.project(pl.x, 1.05, CFG.playerZ);
       var snap = this.snapPx;
       for (var i = this.entities.length - 1; i >= 0; i--) {
@@ -788,6 +873,10 @@
     returnToMenu: function () { if (global.ui && global.ui.showMenu) global.ui.showMenu(); else Game.returnToMenu(); return Game; },
     switchChar: function () { Game.switchChar(); return Game; },
     toggleGod: function () { Game.toggleGod(); return Game; },
+    toggleCheat: function (force) { Game.toggleCheat(force); return Game; },
+    clickScore: function () { Game.clickScore(); return Game; },
+    addEnergy: function (amount, forceFull) { Game.addEnergy(amount, forceFull); return Game; },
+    isInvincible: function () { return Game.isInvincible(); },
     useSkill: function () { Game.useSkill(true); return Game; },
     addObstacle: function (type, lane, z, opts) { return Game.addObstacle(type, lane, z, opts); },
     addPickup: function (type, lane, z) { return Game.addPickup(type, lane, z); },

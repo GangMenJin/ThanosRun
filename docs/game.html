@@ -9,7 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <title>灭霸快跑 · 在线试玩</title>
   <link rel="icon" href="play/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="play/styles.css?v=20261218-1">
+  <link rel="stylesheet" href="play/styles.css?v=20261218-2">
 </head>
 <body>
 <div id="app">
@@ -20,12 +20,18 @@
     <div class="hud-top">
       <div class="hud-left">
         <div class="score-wrap">
-          <div class="score" id="score">0</div>
+          <div class="score" id="score" role="button" tabindex="0" data-ui-clickable title="连续点击 5 次开启作弊模式">0</div>
           <div class="score-sub"><span id="dist">0</span> 米 · 最高 <span id="best">0</span></div>
         </div>
         <div class="chip-row">
           <span class="chip chip-coin"><i class="ico gem"></i><b id="coins">0</b></span>
           <span class="chip chip-combo" id="comboChip" hidden><i class="ico bolt"></i><b id="combo">x1</b></span>
+          <span class="chip chip-cheat" id="cheatChip" hidden><i class="ico bolt"></i><b>作弊中</b></span>
+        </div>
+        <div class="charge-wrap" id="chargeWrap" aria-label="技能充能进度">
+          <span>充能</span>
+          <div class="charge-bar"><i id="energyFill"></i></div>
+          <b id="energyText">0%</b>
         </div>
       </div>
       <div class="hud-right">
@@ -46,7 +52,7 @@
         <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="ring-bg" cx="22" cy="22" r="19"/><circle class="ring-fg" id="skillRing" cx="22" cy="22" r="19"/></svg>
         <span class="ability-auto">5/s</span>
         <span class="ability-ico" id="skillIco">👊</span>
-        <span class="ability-name" id="skillName">每秒 5 次 · 无限响指</span>
+        <span class="ability-name" id="skillName">充能满自动开启 · 无限响指</span>
       </button>
       <button class="ability swap" id="abilitySwap" type="button" data-ui-clickable aria-label="切换角色">
         <span class="swap-avatars"><span class="av av-cur" id="avCur">灭</span><span class="av-arrow">⇄</span><span class="av av-next" id="avNext">肛</span></span>
@@ -87,7 +93,7 @@
             <li><b>左右滑</b> 换道</li>
             <li><b>上滑</b> 跳跃</li>
             <li><b>下滑</b> 滑铲</li>
-            <li><b>每秒 5 次</b> 自动放技能</li>
+            <li><b>充能满后</b> 自动放技能 5 次/秒</li>
             <li><b>长按</b> 切换角色（追兵跟着换）</li>
           </ul>
         </div>
@@ -102,8 +108,9 @@
           <ul>
             <li>撞障碍 → 追兵<b>逼近</b></li>
             <li>逼近条满 → <b>被抓住</b></li>
-            <li>切人 / 技能可拉开距离</li>
+            <li>星星充能，电池直接充满</li>
             <li><kbd>G</kbd> 或右上「盾」= 无敌模式</li>
+            <li>连续点击分数 <b>5 次</b> = 作弊模式</li>
           </ul>
         </div>
       </div>
@@ -131,7 +138,7 @@
       <div class="stat-grid">
         <div><span>得分</span><b id="dScore">0</b></div>
         <div><span>距离</span><b id="dDist">0 m</b></div>
-        <div><span>宝石</span><b id="dCoins">0</b></div>
+        <div><span>星星</span><b id="dCoins">0</b></div>
         <div><span>最高连击</span><b id="dCombo">0</b></div>
       </div>
       <div class="record-flag" id="recordFlag">新纪录！</div>
@@ -147,17 +154,17 @@
 
 <noscript><div class="boot-message">需要启用 JavaScript 才能游玩《灭霸快跑》。</div></noscript>
 
-<script src="play/js/utils.js"></script>
-<script src="play/js/config.js"></script>
-<script src="play/js/project.js"></script>
-<script src="play/js/audio.js"></script>
-<script src="play/js/characters.js"></script>
-<script src="play/js/obstacles.js"></script>
-<script src="play/js/world.js"></script>
-<script src="play/js/entities.js"></script>
-<script src="play/js/input.js"></script>
-<script src="play/js/ui.js"></script>
-<script src="play/js/game.js"></script>
-<script src="play/js/main.js"></script>
+<script src="play/js/utils.js?v=20261218-2"></script>
+<script src="play/js/config.js?v=20261218-2"></script>
+<script src="play/js/project.js?v=20261218-2"></script>
+<script src="play/js/audio.js?v=20261218-2"></script>
+<script src="play/js/characters.js?v=20261218-2"></script>
+<script src="play/js/obstacles.js?v=20261218-2"></script>
+<script src="play/js/world.js?v=20261218-2"></script>
+<script src="play/js/entities.js?v=20261218-2"></script>
+<script src="play/js/input.js?v=20261218-2"></script>
+<script src="play/js/ui.js?v=20261218-2"></script>
+<script src="play/js/game.js?v=20261218-2"></script>
+<script src="play/js/main.js?v=20261218-2"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@
     /* ---- 追兵 / 危险度 ---- */
     dangerHit: 0.2,       /* 单次撞击：逼近条上涨 */
     dangerDecay: 0.032,     /* 每秒自动拉开（跑得顺就会回落） */
-    dangerBoost: 0.16,      /* 吃宝石 / 技能拉开 */
+    dangerBoost: 0.16,      /* 吃星星 / 技能拉开 */
     chaserFar: 3.25,      /* 危险度 0：几乎掉出画面底边，只露一个头 */
     chaserLoom: 5.05,     /* 危险度 1：完全现身，在玩家脚边抓人 */
     switchCooldown: 5.5,
@@ -43,12 +43,18 @@
     coinValue: 25,
 
     /* ---- 技能 ---- */
-    skillPeriod: 0.2,       /* 技能固定每秒自动释放 5 次 */
+    skillPeriod: 0.2,       /* 技能开启后每秒释放 5 次；作弊模式始终开启 */
     skillFxGap: 0.9,        /* 高频释放时，演出/音效至少间隔这么久 */
     skillGainDist: 0.55,
     snapRadius: 46,
     fartTime: 1.5,
-    fartBoost: 1.45
+    fartBoost: 1.45,
+
+    /* ---- 星星充能 ---- */
+    maxEnergy: 100,
+    starCharge: 20,         /* 每颗星星增加 20% 充能 */
+    fullChargeScore: 300,   /* 充满时自动开启技能并释放一次充能冲击 */
+    chargeDrain: 20         /* 普通模式开启技能后每秒消耗 20% 充能 */
   };
 
   CFG.laneWorldX = function (lane) { return (lane - 1) * CFG.laneX; };
@@ -69,7 +75,7 @@
       title: "紫薯精 · 一个响指",
       chaser: "jianguo",
       height: 2.05,
-      skill: { name: "无限响指", hint: "清空前方障碍并变成宝石", verb: "啪！" },
+      skill: { name: "无限响指", hint: "清空前方障碍并变成星星", verb: "啪！" },
       colors: { skin: "#8f7ad6", suit: "#5b3f9d", armor: "#c9a24a", dark: "#3a2a63", accent: "#f4d67a" },
       quip: "均衡才是真理。"
     },
@@ -112,8 +118,8 @@
   };
 
   var PICKUPS = {
-    gem: { name: "无限宝石", value: "coin" },
-    power: { name: "能量电池", value: "energy" },
+    gem: { name: "充能星星", value: "charge" },
+    power: { name: "能量电池", value: "full" },
     bubble: { name: "护盾泡泡", value: "shield" }
   };
 

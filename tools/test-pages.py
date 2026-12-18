@@ -97,6 +97,39 @@ def check_site_and_game(page, base_url: str, *, mobile: bool, name: str):
     assert page.evaluate("window.__THANOS_RUN.game.player.charId") == expected_char
     expect(page.locator("#skillName")).to_contain_text("螺旋屁冲" if selected_index else "无限响指")
 
+    page.wait_for_timeout(260)
+    assert page.evaluate("window.__THANOS_RUN.game.skillCasts === 0 && !window.__THANOS_RUN.game.skillActive")
+    charge_state = page.evaluate("""() => {
+        const api = window.__THANOS_RUN;
+        const game = api.game;
+        game.spawnAhead = function () {};
+        for (let i = 0; i < 5; i++) {
+            game.entities.length = 0;
+            game.addPickup('gem', game.player.lane, game.dist + api.CFG.playerZ);
+            api.tick(1 / 60);
+        }
+        window.ui.sync(true);
+        return {
+            energy: game.energy,
+            skillActive: game.skillActive,
+            label: document.querySelector('#energyText').textContent,
+            width: document.querySelector('#energyFill').style.width
+        };
+    }""")
+    assert charge_state["energy"] == 100 and charge_state["skillActive"], charge_state
+    assert charge_state["label"] == "100%" and charge_state["width"] == "100%", charge_state
+    page.wait_for_function("window.__THANOS_RUN.game.skillCasts > 0")
+
+    for _ in range(5):
+        page.locator("#score").click()
+    page.wait_for_function("window.__THANOS_RUN.game.cheat === true")
+    expect(page.locator("#cheatChip")).to_be_visible()
+    expect(page.locator("#skillName")).to_contain_text("作弊 5/s")
+    for _ in range(5):
+        page.locator("#score").click()
+    page.wait_for_function("window.__THANOS_RUN.game.cheat === false")
+    expect(page.locator("#cheatChip")).to_be_hidden()
+
     assert page.evaluate("""() => {
         const canvas = document.querySelector('#stage').getBoundingClientRect();
         return canvas.width > 120 && canvas.height > 180 &&

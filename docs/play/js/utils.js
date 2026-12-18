@@ -64,7 +64,7 @@
     ctx.fill();
   }
 
-  /* 不规则圆形，用来做宝石光晕 / 屁云 / 灌木 */
+  /* 不规则圆形，用来做星星光晕 / 屁云 / 灌木 */
   function blobPath(ctx, x, y, r, wobble, seed) {
     wobble = wobble === undefined ? 0.12 : wobble;
     seed = seed || 0;
