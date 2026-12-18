@@ -41,7 +41,8 @@
     global.input.reflectDevice();
 
     fit();
-    warmSprites();
+    /* 首帧先显示角色与菜单；贴图预热放到空闲帧，避免在线入口白等。 */
+    scheduleWarmSprites();
 
     var timer = null;
     function onResize() {
@@ -84,25 +85,59 @@
     document.documentElement.style.setProperty("--vw", w + "px");
   }
 
-  /* 开局前把所有帧烘焙完，避免第一次出现时卡顿 */
-  function warmSprites() {
-    /* 角色是实时矢量绘制（live），不需要预热；只烘焙障碍和拾取物 */
+  /* 角色是实时矢量绘制（live），不需要预热；只烘焙障碍和拾取物。 */
+  function warmTasks() {
+    var tasks = [];
     var states = [["run", 10], ["air", 4], ["slide", 2], ["hit", 2], ["skill", 2]];
     ["thanos", "aomenjin", "jianguo", "furry"].forEach(function (id) {
       var set = global.Sprites[id];
       if (set.sprite.live) return;
       states.forEach(function (st) {
-        for (var f = 0; f < st[1]; f++) set.sprite.get(st[0] + "|" + f);
+        for (var f = 0; f < st[1]; f++) {
+          (function (pose) {
+            tasks.push(function () { set.sprite.get(pose); });
+          })(st[0] + "|" + f);
+        }
       });
     });
     for (var k in global.GAME.OBSTACLES) {
-      var s = global.Assets.obstacle(k);
-      if (s) s.get(k);
+      (function (key, sprite) {
+        if (sprite) tasks.push(function () { sprite.get(key); });
+      })(k, global.Assets.obstacle(k));
     }
     ["gem", "power", "bubble"].forEach(function (p) {
       var s = global.Assets.pickup(p);
-      for (var i = 0; i < global.Assets.spinFrames; i++) s.get(String(i));
+      if (!s) return;
+      for (var i = 0; i < global.Assets.spinFrames; i++) {
+        (function (frame) {
+          tasks.push(function () { s.get(frame); });
+        })(String(i));
+      }
     });
+    return tasks;
+  }
+
+  function warmSprites() {
+    var tasks = warmTasks();
+    for (var i = 0; i < tasks.length; i++) tasks[i]();
+  }
+
+  function scheduleWarmSprites() {
+    var tasks = warmTasks();
+    var idle = global.requestIdleCallback;
+    function next() {
+      if (idle) global.requestIdleCallback(step, { timeout: 500 });
+      else global.setTimeout(function () { step(null); }, 16);
+    }
+    function step(deadline) {
+      var until = performance.now() + 5;
+      do {
+        tasks.shift()();
+      } while (tasks.length && performance.now() < until &&
+        (!deadline || typeof deadline.timeRemaining !== "function" || deadline.timeRemaining() > 2));
+      if (tasks.length) next();
+    }
+    next();
   }
 
   function rebuildSprites() {

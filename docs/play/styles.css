@@ -61,9 +61,6 @@ a{color:inherit}
   color:#fff;font-size:17px;font-weight:900;backdrop-filter:blur(6px);cursor:pointer;display:grid;place-items:center}
 .icon-btn:active{transform:scale(.9)}
 .icon-btn.is-off{opacity:.42;text-decoration:line-through}
-.icon-btn.is-on{background:linear-gradient(135deg,rgba(124,231,255,.34),rgba(255,212,94,.3));
-  border-color:rgba(124,231,255,.7);color:#eafcff;text-decoration:none;
-  box-shadow:0 0 14px rgba(124,231,255,.45)}
 
 /* ---- 逼近条 ---- */
 .danger-wrap{position:absolute;left:var(--side);top:calc(var(--top) + 154px);width:min(48vw,280px)}
@@ -134,10 +131,6 @@ a{color:inherit}
   font-size:clamp(11px,3vw,13.5px);font-weight:800;backdrop-filter:blur(6px);
   box-shadow:0 4px 14px rgba(0,0,0,.4);animation:toastIn .2s ease-out}
 @keyframes toastIn{from{transform:translateX(-14px);opacity:0}to{transform:none;opacity:1}}
-/* 无敌模式：画面边缘加一圈柔和金边 */
-body.god-mode .hud::after{content:"";position:absolute;inset:0;pointer-events:none;
-  box-shadow:inset 0 0 60px rgba(124,231,255,.22),inset 0 0 6px rgba(255,212,94,.35);
-  border:2px solid rgba(124,231,255,.22)}
 body.cheat-mode .score{color:#ffd1e8;text-shadow:0 3px 0 rgba(92,15,68,.75),0 0 24px rgba(255,79,163,.75)}
 body.cheat-mode .hud::after{content:"";position:absolute;inset:0;pointer-events:none;
   box-shadow:inset 0 0 70px rgba(255,79,163,.22),inset 0 0 10px rgba(255,212,94,.28);

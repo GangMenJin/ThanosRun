@@ -43,8 +43,8 @@
     coinValue: 25,
 
     /* ---- 技能 ---- */
-    skillPeriod: 0.2,       /* 技能开启后每秒释放 5 次；作弊模式始终开启 */
-    skillFxGap: 0.9,        /* 高频释放时，演出/音效至少间隔这么久 */
+    skillPeriod: 0.2,       /* 仅作弊模式：每秒释放 5 次 */
+    skillFxGap: 0.9,        /* 作弊高频释放时，演出/音效至少间隔这么久 */
     skillGainDist: 0.55,
     snapRadius: 46,
     fartTime: 1.5,
@@ -52,9 +52,7 @@
 
     /* ---- 星星充能 ---- */
     maxEnergy: 100,
-    starCharge: 20,         /* 每颗星星增加 20% 充能 */
-    fullChargeScore: 300,   /* 充满时自动开启技能并释放一次充能冲击 */
-    chargeDrain: 20         /* 普通模式开启技能后每秒消耗 20% 充能 */
+    starCharge: 5           /* 每颗星星增加 5% 充能；20 颗充满 */
   };
 
   CFG.laneWorldX = function (lane) { return (lane - 1) * CFG.laneX; };

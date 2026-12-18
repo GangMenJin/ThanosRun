@@ -86,6 +86,11 @@ def check_site_and_game(page, base_url: str, *, mobile: bool, name: str):
     assert page.url == f"{base_url}/game"
     expect(page.locator("#screenMenu")).to_be_visible()
     expect(page.locator(".char-card")).to_have_count(2)
+    assert page.locator("#btnGod").count() == 0
+    loaded_scripts = page.evaluate("""() => performance.getEntriesByType('resource')
+        .map(entry => entry.name)
+        .filter(name => name.includes('/play/js/'))""")
+    assert len(loaded_scripts) == 1 and "game.bundle.js" in loaded_scripts[0], loaded_scripts
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
 
     selected_index = 1 if mobile else 0
@@ -98,33 +103,71 @@ def check_site_and_game(page, base_url: str, *, mobile: bool, name: str):
     expect(page.locator("#skillName")).to_contain_text("螺旋屁冲" if selected_index else "无限响指")
 
     page.wait_for_timeout(260)
-    assert page.evaluate("window.__THANOS_RUN.game.skillCasts === 0 && !window.__THANOS_RUN.game.skillActive")
+    assert page.evaluate("window.__THANOS_RUN.game.skillCasts === 0 && window.__THANOS_RUN.game.energy === 0")
     charge_state = page.evaluate("""() => {
         const api = window.__THANOS_RUN;
         const game = api.game;
         game.spawnAhead = function () {};
+        game.entities.length = 0;
         for (let i = 0; i < 5; i++) {
-            game.entities.length = 0;
             game.addPickup('gem', game.player.lane, game.dist + api.CFG.playerZ);
             api.tick(1 / 60);
         }
+        game.entities.length = 0;
         window.ui.sync(true);
+        const ring = document.querySelector('#skillRing');
         return {
             energy: game.energy,
-            skillActive: game.skillActive,
+            casts: game.skillCasts,
+            label: document.querySelector('#energyText').textContent,
+            width: document.querySelector('#energyFill').style.width,
+            badge: document.querySelector('#skillBadge').textContent,
+            ringOffset: parseFloat(ring.style.strokeDashoffset),
+            ringLen: window.ui.ringLen
+        };
+    }""")
+    assert charge_state["energy"] == 25 and charge_state["casts"] == 0, charge_state
+    assert charge_state["label"] == "25%" and charge_state["width"] == "25%", charge_state
+    assert charge_state["badge"] == "充能", charge_state
+    assert abs(charge_state["ringOffset"] - charge_state["ringLen"] * 0.75) <= 1, charge_state
+
+    full_state = page.evaluate("""() => {
+        const api = window.__THANOS_RUN;
+        const game = api.game;
+        for (let i = 0; i < 14; i++) {
+            game.addPickup('gem', game.player.lane, game.dist + api.CFG.playerZ);
+            api.tick(1 / 60);
+        }
+        const beforeFull = { energy: game.energy, casts: game.skillCasts };
+        game.entities.length = 0;
+        game.addPickup('gem', game.player.lane, game.dist + api.CFG.playerZ);
+        api.tick(1 / 60);
+        game.entities.length = 0;
+        window.ui.sync(true);
+        return {
+            beforeFull,
+            energy: game.energy,
+            casts: game.skillCasts,
             label: document.querySelector('#energyText').textContent,
             width: document.querySelector('#energyFill').style.width
         };
     }""")
-    assert charge_state["energy"] == 100 and charge_state["skillActive"], charge_state
-    assert charge_state["label"] == "100%" and charge_state["width"] == "100%", charge_state
-    page.wait_for_function("window.__THANOS_RUN.game.skillCasts > 0")
+    assert full_state["beforeFull"] == {"energy": 95, "casts": 0}, full_state
+    assert full_state["energy"] == 0 and full_state["casts"] == 1, full_state
+    assert full_state["label"] == "0%" and full_state["width"] == "0%", full_state
+    page.wait_for_timeout(700)
+    assert page.evaluate("window.__THANOS_RUN.game.skillCasts === 1 && window.__THANOS_RUN.game.energy === 0")
 
+    casts_before_cheat = page.evaluate("window.__THANOS_RUN.game.skillCasts")
     for _ in range(5):
         page.locator("#score").click()
     page.wait_for_function("window.__THANOS_RUN.game.cheat === true")
     expect(page.locator("#cheatChip")).to_be_visible()
+    expect(page.locator("#cheatChip")).to_contain_text("无敌")
     expect(page.locator("#skillName")).to_contain_text("作弊 5/s")
+    page.wait_for_function(
+        f"window.__THANOS_RUN.game.skillCasts >= {casts_before_cheat + 2}"
+    )
     for _ in range(5):
         page.locator("#score").click()
     page.wait_for_function("window.__THANOS_RUN.game.cheat === false")
@@ -139,14 +182,12 @@ def check_site_and_game(page, base_url: str, *, mobile: bool, name: str):
 
     if art_dir:
         page.wait_for_timeout(700)
-        page.locator("#btnGod").click()
+        page.evaluate("window.__THANOS_RUN.toggleCheat(true)")
+        page.wait_for_function("window.__THANOS_RUN.game.cheat === true")
         page.wait_for_timeout(900)
         page.screenshot(path=str(art_dir / f"game-{name}.png"), full_page=True)
-    else:
-        page.locator("#btnGod").click()
-    page.wait_for_function("window.__THANOS_RUN.game.god === true")
-    page.locator("#btnGod").click()
-    page.wait_for_function("window.__THANOS_RUN.game.god === false")
+        page.evaluate("window.__THANOS_RUN.toggleCheat(false)")
+        page.wait_for_function("window.__THANOS_RUN.game.cheat === false")
 
     before_char = page.evaluate("window.__THANOS_RUN.game.player.charId")
     page.locator("#abilitySwap").click()

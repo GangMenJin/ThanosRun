@@ -1,6 +1,6 @@
 ﻿/* 灭霸快跑 · 输入层
  * 触屏：整屏四向滑动（左右换道 / 上跳 / 下滑铲）+ 轻点跳 + 长按切人
- * 键盘：方向键 / WASD / 空格跳 / Q 切人；普通模式充能满后自动开启 5 次/秒技能
+ * 键盘：方向键 / WASD / 空格跳 / Q 切人 / G 切换作弊模式
  */
 (function (global) {
   "use strict";
@@ -34,7 +34,7 @@
       ArrowUp: "jump", KeyW: "jump", Space: "jump",
       ArrowDown: "slide", KeyS: "slide",
       KeyQ: "switch", KeyE: "switch", ShiftLeft: "switch", ShiftRight: "switch",
-      KeyG: "god"
+      KeyG: "cheat"
     };
     var a = KEYMAP[e.code];
     if (!a) return false;
@@ -104,7 +104,7 @@
       if (holdTimer) { global.clearTimeout(holdTimer); holdTimer = null; }
       var dur = performance.now() - st;
       if (!done && dur < self.tapMax) {
-        /* 轻点：直接跳；技能按固定周期自动释放 */
+        /* 轻点：直接跳；技能靠星星充能，满后自动释放 */
         self.emit("tap");
       }
       id = null;

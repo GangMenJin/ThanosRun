@@ -132,43 +132,53 @@ G.player.air = false; G.player.y = 0; G.player.vy = 0;
 const slideOk = G.player.slide();
 ok("slide starts sliding state", slideOk && G.player.sliding);
 
-/* Charge gate, battery, automatic 5/s skill and character effects */
+/* Charge gate, slow star charge, single normal skill and cheat 5/s */
 api.start("thanos");
 const originalSpawnAhead = G.spawnAhead;
 G.spawnAhead = function () {};
 G.entities.length = 0;
 tick(1.02);
-ok("normal mode waits for a full charge before firing skills", G.skillCasts === 0 && !G.skillActive && G.energy === 0, "casts=" + G.skillCasts);
+ok("normal mode waits for a full charge before firing skills", G.skillCasts === 0 && G.energy === 0, "casts=" + G.skillCasts);
 
-let scoreBeforeFifthStar = 0;
-for (let i = 0; i < 5; i++) {
-  if (i === 4) scoreBeforeFifthStar = G.score;
+G.entities.length = 0;
+G.addPickup("gem", G.player.lane, G.dist + CFG.playerZ);
+api.tick(DT);
+ok("one star adds exactly five percent charge", G.energy === CFG.starCharge && CFG.starCharge === 5 && G.skillCasts === 0,
+  "energy=" + G.energy + " casts=" + G.skillCasts);
+
+for (let i = 0; i < 18; i++) {
   G.entities.length = 0;
   G.addPickup("gem", G.player.lane, G.dist + CFG.playerZ);
   api.tick(DT);
 }
-ok("five stars reach 100% charge and automatically activate the skill", G.energy === 100 && G.skillActive, "energy=" + G.energy + " active=" + G.skillActive);
-const fullChargeGain = G.score - scoreBeforeFifthStar;
+ok("nineteen stars are not enough to trigger the skill", G.energy === 95 && G.skillCasts === 0,
+  "energy=" + G.energy + " casts=" + G.skillCasts);
+
 G.entities.length = 0;
 const nearObstacle = G.addObstacle("box", 0, G.dist + 35);
 const farObstacle = G.addObstacle("box", 2, G.dist + 140);
-tick(1.02);
-ok("charged normal skill fires about five times per second", G.skillCasts >= 5 && G.skillCasts <= 6, "casts=" + G.skillCasts);
-ok("full charge awards the burst score", fullChargeGain >= 300 + CFG.coinValue, "delta=" + fullChargeGain);
+G.addPickup("gem", G.player.lane, G.dist + CFG.playerZ);
+api.tick(DT);
+ok("the twentieth star fills charge, fires exactly one skill and resets the charge bar",
+  G.energy === 0 && G.skillCasts === 1, "energy=" + G.energy + " casts=" + G.skillCasts);
 ok("Thanos snap converts nearby obstacles into stars", nearObstacle.kind === "pickup" && nearObstacle.type === "gem");
 ok("Thanos snap leaves distant obstacles alone", farObstacle.kind === "obstacle");
-const castsBeforeDrain = G.skillCasts;
-tick(4.2);
-ok("normal skill drains charge and stops when empty", !G.skillActive && G.energy === 0 && G.skillCasts >= castsBeforeDrain + 20,
-  "energy=" + G.energy + " casts=+" + (G.skillCasts - castsBeforeDrain));
+
+const castsAfterFullCharge = G.skillCasts;
+tick(1.02);
+ok("normal mode does not keep firing five times per second after full charge",
+  G.energy === 0 && G.skillCasts === castsAfterFullCharge,
+  "energy=" + G.energy + " casts=+" + (G.skillCasts - castsAfterFullCharge));
 
 api.start("thanos");
 G.entities.length = 0;
 const batteryScoreBefore = G.score;
+const castsBeforeBattery = G.skillCasts;
 G.addPickup("power", G.player.lane, G.dist + CFG.playerZ);
 api.tick(DT);
-ok("battery fills charge to 100% and immediately activates the skill", G.energy === 100 && G.skillActive, "energy=" + G.energy);
-ok("battery keeps its point bonus and full-charge bonus", G.score >= batteryScoreBefore + 420, "delta=" + (G.score - batteryScoreBefore));
+ok("battery immediately fires one normal skill and resets charge", G.energy === 0 && G.skillCasts === castsBeforeBattery + 1,
+  "energy=" + G.energy + " casts=+" + (G.skillCasts - castsBeforeBattery));
+ok("battery keeps its point bonus", G.score >= batteryScoreBefore + 120, "delta=" + (G.score - batteryScoreBefore));
 G.spawnAhead = originalSpawnAhead;
 
 api.start("aomenjin");
@@ -184,7 +194,8 @@ const coinsBefore = G.coins;
 const scoreBeforePickup = G.score;
 G.addPickup("gem", G.player.lane, G.dist + CFG.playerZ);
 api.tick(DT);
-ok("star pickup increases charge, coins, score and combo", G.coins === coinsBefore + 1 && G.score > scoreBeforePickup && G.combo >= 1 && G.energy >= 20);
+ok("star pickup increases charge, coins, score and combo",
+  G.coins === coinsBefore + 1 && G.score > scoreBeforePickup && G.combo >= 1 && G.energy === CFG.starCharge);
 
 api.start("thanos");
 G.entities.length = 0;
@@ -211,8 +222,9 @@ api.addDanger(0.8);
 const godHits = G.__hits || 0;
 G.addObstacle("box", G.player.lane, G.dist + CFG.playerZ);
 api.tick(DT);
-ok("god mode ignores danger and breaks obstacles", G.chaser.danger === 0 && (G.__hits || 0) === godHits && G.score >= 20);
-api.toggleGod();
+ok("legacy invincibility toggle is integrated into cheat mode",
+  G.cheat === true && G.isInvincible() && G.chaser.danger === 0 && (G.__hits || 0) === godHits && G.score >= 20);
+api.toggleCheat(false);
 
 /* Character switching and game over / reset */
 api.start("thanos");
@@ -245,10 +257,10 @@ ok("score click streak expires after a pause", G.cheat === false && G.scoreClick
 for (let i = 0; i < 4; i++) G.clickScore();
 ok("five consecutive score clicks enable cheat mode", G.cheat === true && G.runCheated === true && G.isInvincible());
 
-G.skillCasts = 0; G.energy = 0; G.skillActive = false;
+G.skillCasts = 0; G.energy = 0;
 G.spawnAhead = function () {};
 tick(1.02);
-ok("cheat mode fires skills 5/s without charging", G.skillCasts >= 5 && G.skillCasts <= 6 && G.energy === 0 && !G.skillActive,
+ok("cheat mode fires skills 5/s without charging", G.skillCasts >= 5 && G.skillCasts <= 6 && G.energy === 0,
   "casts=" + G.skillCasts + " energy=" + G.energy);
 G.spawnAhead = originalSpawnAhead;
 G.time = 10; G.chaser.danger = 1;
@@ -264,7 +276,7 @@ ok("cheat run never overwrites the best score", G.mode === "dead" && G.best === 
 api.start("thanos");
 G.scoreClicks = 0; G.scoreClickAt = 0;
 for (let i = 0; i < 5; i++) G.clickScore();
-ok("five more score clicks disable cheat mode", G.cheat === false && G.isInvincible() === false);
+ok("five more score clicks disable cheat mode and invincibility", G.cheat === false && G.isInvincible() === false);
 G.score = 888888;
 G.gameOver();
 ok("disabling cheat mid-run still prevents a high score", G.best === bestBeforeCheatDeath && !G.newRecord);
@@ -294,9 +306,16 @@ const css = fs.readFileSync(path.join(ROOT, "docs", "play", "styles.css"), "utf8
 const site = fs.readFileSync(path.join(ROOT, "docs", "index.html"), "utf8");
 const requiredIds = [
   "stage", "screenMenu", "btnStart", "charSelect", "screenPause", "btnResume",
-  "screenDead", "btnAgain", "btnGod", "abilitySwap", "energyFill", "energyText", "cheatChip"
+  "screenDead", "btnAgain", "abilitySwap", "energyFill", "energyText", "chargeWrap",
+  "skillBadge", "skillRing", "cheatChip"
 ];
 requiredIds.forEach((id) => ok("docs/game.html contains #" + id, html.includes('id="' + id + '"')));
+ok("shield button is removed and invincibility lives in cheat mode",
+  !html.includes('id="btnGod"') && fs.readFileSync(path.join(GAME_DIR, "game.js"), "utf8").includes("return !!this.cheat;"));
+ok("game page loads one bundled script with a deferred preload",
+  html.includes('src="play/js/game.bundle.js?v=20261218-3" defer') &&
+  html.includes('href="play/js/game.bundle.js?v=20261218-3" as="script"') &&
+  fs.existsSync(path.join(GAME_DIR, "game.bundle.js")));
 ok("game page exposes the test API and has no multi-window bridge",
   fs.readFileSync(path.join(GAME_DIR, "game.js"), "utf8").includes("__THANOS_RUN") &&
   !html.includes("desktop.js") && !html.includes("desktopPausePanel"));
@@ -306,7 +325,7 @@ ok("game CSS contains compact rules for short and ultra-wide viewports",
   css.includes("@media (max-height: 430px)"));
 ok("game UI contains charge, star and cheat styling",
   css.includes(".charge-wrap") && css.includes(".chip-cheat") &&
-  css.includes("clip-path:polygon") && css.includes("body.cheat-mode"));
+  css.includes("clip-path:polygon") && css.includes("body.cheat-mode") && !css.includes("god-mode"));
 ok("projection adapts focal length by aspect ratio",
   fs.readFileSync(path.join(GAME_DIR, "config.js"), "utf8").includes("ultra") &&
   fs.readFileSync(path.join(GAME_DIR, "project.js"), "utf8").includes("2.05"));
@@ -314,6 +333,11 @@ ok("site links to the playable game and proxied EXE download",
   site.includes('href="game"') &&
   site.includes("cdn.gh-proxy.org/https://github.com/GangMenJin/ThanosRun/releases/latest/download/ThanosRun.exe") &&
   !site.includes("多窗口"));
+const siteScript = fs.readFileSync(path.join(ROOT, "docs", "site.js"), "utf8");
+ok("landing page prefetches the game document and single script bundle",
+  siteScript.includes("function prefetchGame") &&
+  siteScript.includes('href: "game"') &&
+  siteScript.includes("play/js/game.bundle.js?v=20261218-3"));
 ok("no third-party frontend runtime is loaded", !/<script[^>]+https?:\/\//i.test(html) && !/<script[^>]+https?:\/\//i.test(site));
 
 const drawCalls = Object.keys(drawOps).reduce((sum, key) => sum + drawOps[key], 0);

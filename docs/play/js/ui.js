@@ -36,8 +36,8 @@
         "chaserName", "chaserRole", "chaserFace", "skillRing", "skillName", "skillIco", "avCur", "avNext",
         "hint", "hintText", "hintSub", "toasts", "taunt", "flashNum", "screenMenu", "screenPause", "screenDead",
         "charSelect", "pauseStat", "caughtBy", "deadTitle", "deadShot", "dScore", "dDist", "dCoins", "dCombo",
-        "recordFlag", "deadQuote", "btnSwitchName", "btnSound", "hud", "gestureHelp", "abilitySkill", "abilitySwap", "btnGod",
-        "energyFill", "energyText", "chargeWrap", "cheatChip"];
+        "recordFlag", "deadQuote", "btnSwitchName", "btnSound", "hud", "gestureHelp", "abilitySkill", "abilitySwap",
+        "energyFill", "energyText", "chargeWrap", "cheatChip", "skillBadge"];
       this.el = {};
       this.lastText = {};
       for (var i = 0; i < ids.length; i++) this.el[ids[i]] = $(ids[i]);
@@ -83,13 +83,12 @@
       });
       on("btnMenu", function () { self.showMenu(); });
       on("btnMenu2", function () { self.showMenu(); });
-      on("btnGod", function () { global.Game.toggleGod(); });
       on("btnSound", function () { self.toggleSound(); });
       on("score", function () { global.Game.clickScore(); });
       on("abilitySkill", function () {
         if (global.Game.mode !== "playing") return;
-        global.Game.hintFor(global.Game.cheat ? "作弊模式：技能每秒释放 5 次"
-          : global.Game.skillActive ? "充能中：技能每秒释放 5 次" : "拾取星星充能，充满后自动开启技能", 1200);
+        global.Game.hintFor(global.Game.cheat ? "作弊模式：无敌，技能每秒释放 5 次"
+          : "拾取星星充能（每颗 +5%），充满后自动释放一次技能", 1200);
       });
       on("abilitySwap", function () {
         if (global.Game.mode === "playing") global.Game.switchChar();
@@ -246,20 +245,15 @@
       var ch = GAME.CHARS[g.player.charId || "thanos"] || GAME.CHARS.thanos;
       var mode = g.mode || "menu";
       var d = g.chaser ? g.chaser.danger : 0;
-      var godOn = !!g.god;
       var cheatOn = !!g.cheat;
-      var skillRunning = cheatOn || !!g.skillActive;
       var charge = U.clamp(g.energy || 0, 0, GAME.CFG.maxEnergy || 100);
       var chargePct = Math.round(charge / (GAME.CFG.maxEnergy || 100) * 100);
       set(this.el.energyText, "energyText", cheatOn ? "∞" : chargePct + "%");
       if (this.el.energyFill && this.el.energyFill.style) this.el.energyFill.style.width = (cheatOn ? 100 : chargePct) + "%";
       this.el.chargeWrap.classList.toggle("is-full", cheatOn || chargePct >= 100);
-      this.el.chargeWrap.classList.toggle("is-active", skillRunning);
+      this.el.chargeWrap.classList.toggle("is-active", cheatOn);
       this.el.cheatChip.hidden = !cheatOn;
       this.el.screenPause.classList.toggle("is-open", mode === "paused");
-      this.el.btnGod.classList.toggle("is-on", godOn || cheatOn);
-      this.el.btnGod.classList.toggle("is-off", !(godOn || cheatOn));
-      if (document.body) document.body.classList.toggle("god-mode", godOn);
       if (document.body) document.body.classList.toggle("cheat-mode", cheatOn);
 
       if (mode === "menu") {
@@ -289,14 +283,16 @@
       set(this.el.dangerTip, "dt", tip);
       this.el.dangerTip.classList.toggle("is-bad", d > 0.55);
 
-      var k = skillRunning ? U.clamp(1 - g.skillCd / GAME.CFG.skillPeriod, 0, 1) : charge / (GAME.CFG.maxEnergy || 100);
+      /* 技能环就是充能条：普通模式显示当前充能，作弊模式恒满 */
+      var k = cheatOn ? 1 : charge / (GAME.CFG.maxEnergy || 100);
       var ring = this.el.skillRing;
       if (ring && ring.style && ring.style.strokeDashoffset !== undefined) {
         ring.style.strokeDashoffset = (this.ringLen * (1 - k)).toFixed(1);
       }
-      set(this.el.skillName, "sn", (cheatOn ? "作弊 5/s · " : g.skillActive ? "充能中 5/s · " : "充能满自动开启 · ") + ch.skill.name);
+      set(this.el.skillName, "sn", (cheatOn ? "作弊 5/s · " : "充能 " + chargePct + "% · ") + ch.skill.name);
+      set(this.el.skillBadge, "sb", cheatOn ? "5/s" : "充能");
       set(this.el.skillIco, "si", ch.id === "thanos" ? ICON_FIST : ICON_DASH);
-      this.el.abilitySkill.classList.toggle("is-ready", skillRunning && k >= 0.88);
+      this.el.abilitySkill.classList.toggle("is-ready", cheatOn || chargePct >= 100);
 
       var other = GAME.CHARS[ch.id === "thanos" ? "aomenjin" : "thanos"];
       set(this.el.avCur, "ac", ch.name.charAt(0));

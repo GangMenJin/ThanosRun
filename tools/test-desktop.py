@@ -86,6 +86,7 @@ def test(app: QApplication, window: GameWindow):
     )
     assert view.url().path() == "/game"
     assert js(view, "document.querySelector('#screenMenu').classList.contains('is-open')")
+    assert js(view, "!document.querySelector('#btnGod')")
     assert js(view, "!document.querySelector('#statusPanel') && !document.querySelector('#desktopPausePanel')")
     assert js(view, "!window.__thanosRunDesktopBridge && !window.open.toString().includes('desktop-panel')")
     visible_top_levels = [widget for widget in app.topLevelWidgets() if widget.isVisible() and widget.isWindow()]
@@ -136,10 +137,10 @@ def test(app: QApplication, window: GameWindow):
     click(view, "#btnResume")
     wait_for(lambda: js(view, "window.__THANOS_RUN.game.mode === 'playing'"), "Resume did not continue the run")
 
-    click(view, "#btnGod")
-    wait_for(lambda: js(view, "window.__THANOS_RUN.game.god === true"), "God button did not enable invincibility")
-    click(view, "#btnGod")
-    wait_for(lambda: js(view, "window.__THANOS_RUN.game.god === false"), "God button did not disable invincibility")
+    QTest.keyClick(view.focusProxy() or view, Qt.Key.Key_G)
+    wait_for(lambda: js(view, "window.__THANOS_RUN.game.cheat === true && window.__THANOS_RUN.game.isInvincible()"), "G key did not enable integrated cheat mode")
+    QTest.keyClick(view.focusProxy() or view, Qt.Key.Key_G)
+    wait_for(lambda: js(view, "window.__THANOS_RUN.game.cheat === false && !window.__THANOS_RUN.game.isInvincible()"), "G key did not disable integrated cheat mode")
 
     click(view, "#btnPause")
     wait_for(lambda: js(view, "window.__THANOS_RUN.game.mode === 'paused'"), "Pause button did not pause")

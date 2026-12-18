@@ -9,7 +9,9 @@
   <meta name="mobile-web-app-capable" content="yes">
   <title>灭霸快跑 · 在线试玩</title>
   <link rel="icon" href="play/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="play/styles.css?v=20261218-2">
+  <link rel="stylesheet" href="play/styles.css?v=20261218-3">
+  <link rel="preload" href="play/js/game.bundle.js?v=20261218-3" as="script">
+  <script src="play/js/game.bundle.js?v=20261218-3" defer></script>
 </head>
 <body>
 <div id="app">
@@ -26,7 +28,7 @@
         <div class="chip-row">
           <span class="chip chip-coin"><i class="ico gem"></i><b id="coins">0</b></span>
           <span class="chip chip-combo" id="comboChip" hidden><i class="ico bolt"></i><b id="combo">x1</b></span>
-          <span class="chip chip-cheat" id="cheatChip" hidden><i class="ico bolt"></i><b>作弊中</b></span>
+          <span class="chip chip-cheat" id="cheatChip" hidden><i class="ico bolt"></i><b>作弊 · 无敌</b></span>
         </div>
         <div class="charge-wrap" id="chargeWrap" aria-label="技能充能进度">
           <span>充能</span>
@@ -35,7 +37,6 @@
         </div>
       </div>
       <div class="hud-right">
-        <button class="icon-btn is-off" id="btnGod" type="button" data-ui-clickable aria-label="无敌模式" title="无敌模式（G）">盾</button>
         <button class="icon-btn" id="btnSound" type="button" data-ui-clickable aria-label="音效开关" title="音效开关">♪</button>
         <button class="icon-btn" id="btnPause" type="button" data-ui-clickable aria-label="暂停" title="暂停（P / Esc）">Ⅱ</button>
       </div>
@@ -50,9 +51,9 @@
     <div class="ability-row">
       <button class="ability skill" id="abilitySkill" type="button" data-ui-clickable aria-label="自动技能">
         <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="ring-bg" cx="22" cy="22" r="19"/><circle class="ring-fg" id="skillRing" cx="22" cy="22" r="19"/></svg>
-        <span class="ability-auto">5/s</span>
+        <span class="ability-auto" id="skillBadge">充能</span>
         <span class="ability-ico" id="skillIco">👊</span>
-        <span class="ability-name" id="skillName">充能满自动开启 · 无限响指</span>
+        <span class="ability-name" id="skillName">充能 0% · 无限响指</span>
       </button>
       <button class="ability swap" id="abilitySwap" type="button" data-ui-clickable aria-label="切换角色">
         <span class="swap-avatars"><span class="av av-cur" id="avCur">灭</span><span class="av-arrow">⇄</span><span class="av av-next" id="avNext">肛</span></span>
@@ -64,7 +65,7 @@
       <div class="gh-row"><span class="gh up">↑</span><b>上滑</b><i>跳</i></div>
       <div class="gh-row"><span class="gh down">↓</span><b>下滑</b><i>滑铲</i></div>
       <div class="gh-row"><span class="gh lr">← →</span><b>左右滑</b><i>换道</i></div>
-      <div class="gh-row"><span class="gh tap">5/s</span><b>技能</b><i>自动释放</i></div>
+      <div class="gh-row"><span class="gh tap">★</span><b>集星</b><i>满能放技能</i></div>
       <div class="gh-row"><span class="gh hold">◉</span><b>长按</b><i>切人</i></div>
     </div>
 
@@ -93,7 +94,7 @@
             <li><b>左右滑</b> 换道</li>
             <li><b>上滑</b> 跳跃</li>
             <li><b>下滑</b> 滑铲</li>
-            <li><b>充能满后</b> 自动放技能 5 次/秒</li>
+            <li><b>集星充能</b> 满后自动放一次技能</li>
             <li><b>长按</b> 切换角色（追兵跟着换）</li>
           </ul>
         </div>
@@ -101,16 +102,15 @@
           <h4>键盘</h4>
           <ul>
             <li><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> / <kbd>WASD</kbd></li>
-            <li><kbd>空格</kbd> 跳 · <kbd>Q</kbd> 切人 · 技能自动释放</li>
+            <li><kbd>空格</kbd> 跳 · <kbd>Q</kbd> 切人</li>
             <li><kbd>右键</kbd> 切人 · <kbd>Esc</kbd> 暂停</li>
           </ul>
           <h4 class="legend-subtitle">规则</h4>
           <ul>
             <li>撞障碍 → 追兵<b>逼近</b></li>
             <li>逼近条满 → <b>被抓住</b></li>
-            <li>星星充能，电池直接充满</li>
-            <li><kbd>G</kbd> 或右上「盾」= 无敌模式</li>
-            <li>连续点击分数 <b>5 次</b> = 作弊模式</li>
+            <li>每颗星星 <b>+5%</b> 充能，20 颗充满</li>
+            <li><kbd>G</kbd> / 连点分数 <b>5 次</b> = 作弊（无敌 + 5/s）</li>
           </ul>
         </div>
       </div>
@@ -154,17 +154,5 @@
 
 <noscript><div class="boot-message">需要启用 JavaScript 才能游玩《灭霸快跑》。</div></noscript>
 
-<script src="play/js/utils.js?v=20261218-2"></script>
-<script src="play/js/config.js?v=20261218-2"></script>
-<script src="play/js/project.js?v=20261218-2"></script>
-<script src="play/js/audio.js?v=20261218-2"></script>
-<script src="play/js/characters.js?v=20261218-2"></script>
-<script src="play/js/obstacles.js?v=20261218-2"></script>
-<script src="play/js/world.js?v=20261218-2"></script>
-<script src="play/js/entities.js?v=20261218-2"></script>
-<script src="play/js/input.js?v=20261218-2"></script>
-<script src="play/js/ui.js?v=20261218-2"></script>
-<script src="play/js/game.js?v=20261218-2"></script>
-<script src="play/js/main.js?v=20261218-2"></script>
 </body>
 </html>
